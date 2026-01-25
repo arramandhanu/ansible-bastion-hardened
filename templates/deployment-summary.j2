@@ -1,0 +1,54 @@
+---
+# =============================================================================
+# Deployment Summary Template
+# =============================================================================
+# Generated after successful bastion host deployment
+# =============================================================================
+
+Bastion Host Deployment Summary
+===============================================================================
+Timestamp    : {{ ansible_date_time.iso8601 }}
+Hostname     : {{ ansible_hostname }}
+IP Address   : {{ ansible_default_ipv4.address | default('N/A') }}
+OS           : {{ ansible_distribution }} {{ ansible_distribution_version }}
+Kernel       : {{ ansible_kernel }}
+===============================================================================
+
+Roles Deployed:
+-------------------------------------------------------------------------------
+{% for role in ansible_role_names | default(['common', 'security_hardening', 'audit_logging', 'devops_tools', 'user_management', 'ssh_banner']) %}
+  [✓] {{ role }}
+{% endfor %}
+
+Configuration Summary:
+-------------------------------------------------------------------------------
+SSH Port             : {{ ssh_config.port | default(22) }}
+Password Auth        : {{ ssh_config.password_authentication | default('no') }}
+Fail2ban             : {{ 'Enabled' if security_config.fail2ban.enabled | default(true) else 'Disabled' }}
+Audit Logging        : {{ 'Enabled' if audit_config.enabled | default(true) else 'Disabled' }}
+Session Recording    : {{ 'Enabled' if audit_config.session_recording.enabled | default(true) else 'Disabled' }}
+
+Groups Created:
+-------------------------------------------------------------------------------
+{% for group_name, group_config in user_groups.items() %}
+  - {{ group_name }} (GID: {{ group_config.gid }})
+{% endfor %}
+
+DevOps Tools Installed:
+-------------------------------------------------------------------------------
+  Kubernetes : kubectl, helm, k9s, kubectx, stern
+  Cloud      : AWS CLI, gcloud, Azure CLI, Alibaba CLI
+  IaC        : Terraform, Packer, Ansible
+  Utilities  : jq, yq, vim, tmux, fzf, ripgrep
+
+Next Steps:
+-------------------------------------------------------------------------------
+1. Review and update inventory/hosts.yml with actual host IPs
+2. Create user template files in templates/users/
+3. Run: ansible-playbook -i inventory/hosts.yml playbooks/create-user.yml
+4. Test SSH access: ssh <username>@{{ ansible_hostname }}
+5. Review audit logs: bastion-cli audit view
+
+===============================================================================
+End of Deployment Summary
+===============================================================================

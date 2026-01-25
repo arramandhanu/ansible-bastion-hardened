@@ -1,0 +1,8 @@
+# =============================================================================
+# Rsyslog Configuration for Command Logging
+# =============================================================================
+# Managed by Ansible - Do not edit manually
+# =============================================================================
+
+# Create separate log file for bastion commands
+local6.*                        {{ audit_log_directory }}/commands.log

@@ -1,0 +1,501 @@
+#!/bin/bash
+# =============================================================================
+#
+#  ██████╗  █████╗ ███████╗████████╗██╗ ██████╗ ███╗   ██╗
+#  ██╔══██╗██╔══██╗██╔════╝╚══██╔══╝██║██╔═══██╗████╗  ██║
+#  ██████╔╝███████║███████╗   ██║   ██║██║   ██║██╔██╗ ██║
+#  ██╔══██╗██╔══██║╚════██║   ██║   ██║██║   ██║██║╚██╗██║
+#  ██████╔╝██║  ██║███████║   ██║   ██║╚██████╔╝██║ ╚████║
+#  ╚═════╝ ╚═╝  ╚═╝╚══════╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝
+#
+#  Bastion Host CLI - Administration Tool
+#  Version: 1.0.0
+#  Author: Arya Ramandhanu
+#
+# =============================================================================
+
+set -euo pipefail
+
+# =============================================================================
+# Configuration
+# =============================================================================
+readonly VERSION="1.0.0"
+readonly SCRIPT_NAME=$(basename "$0")
+readonly CONFIG_DIR="/etc/bastion"
+readonly LOG_DIR="/var/log/bastion"
+readonly USER_TEMPLATE_DIR="/etc/bastion/user-templates"
+
+# =============================================================================
+# Colors and Formatting
+# =============================================================================
+readonly RED='\033[0;31m'
+readonly GREEN='\033[0;32m'
+readonly YELLOW='\033[1;33m'
+readonly BLUE='\033[0;34m'
+readonly MAGENTA='\033[0;35m'
+readonly CYAN='\033[0;36m'
+readonly WHITE='\033[1;37m'
+readonly GRAY='\033[0;90m'
+readonly NC='\033[0m' # No Color
+readonly BOLD='\033[1m'
+readonly DIM='\033[2m'
+readonly ITALIC='\033[3m'
+readonly UNDERLINE='\033[4m'
+
+# Icons
+readonly ICON_SUCCESS="✅"
+readonly ICON_ERROR="❌"
+readonly ICON_WARNING="⚠️"
+readonly ICON_INFO="ℹ️"
+readonly ICON_ARROW="➜"
+readonly ICON_BULLET="•"
+readonly ICON_CHECK="✓"
+readonly ICON_CROSS="✗"
+readonly ICON_SPINNER="⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+
+# =============================================================================
+# Utility Functions
+# =============================================================================
+
+print_header() {
+    echo ""
+    echo -e "${CYAN}╔══════════════════════════════════════════════════════════════════════════════╗${NC}"
+    echo -e "${CYAN}║${NC}                                                                              ${CYAN}║${NC}"
+    echo -e "${CYAN}║${NC}   ${BOLD}${WHITE}🚀 Bastion CLI Manager${NC}                                                     ${CYAN}║${NC}"
+    echo -e "${CYAN}║${NC}   ${DIM}Professional Bastion Host Administration Tool${NC}                            ${CYAN}║${NC}"
+    echo -e "${CYAN}║${NC}                                                                              ${CYAN}║${NC}"
+    echo -e "${CYAN}╚══════════════════════════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+}
+
+print_section() {
+    local title="$1"
+    echo ""
+    echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${BOLD}${WHITE}  ${title}${NC}"
+    echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+}
+
+print_success() {
+    echo -e "${GREEN}${ICON_SUCCESS} $1${NC}"
+}
+
+print_error() {
+    echo -e "${RED}${ICON_ERROR} $1${NC}" >&2
+}
+
+print_warning() {
+    echo -e "${YELLOW}${ICON_WARNING} $1${NC}"
+}
+
+print_info() {
+    echo -e "${CYAN}${ICON_INFO} $1${NC}"
+}
+
+print_line() {
+    echo -e "${GRAY}${ICON_BULLET} $1${NC}"
+}
+
+spinner() {
+    local pid=$1
+    local delay=0.1
+    local spinstr="${ICON_SPINNER}"
+    while ps -p $pid > /dev/null 2>&1; do
+        local temp=${spinstr#?}
+        printf " [%c]  " "$spinstr"
+        local spinstr=$temp${spinstr%"$temp"}
+        sleep $delay
+        printf "\b\b\b\b\b\b"
+    done
+    printf "    \b\b\b\b"
+}
+
+require_root() {
+    if [[ $EUID -ne 0 ]]; then
+        print_error "This command requires root privileges"
+        echo -e "${DIM}  Try: sudo $SCRIPT_NAME $*${NC}"
+        exit 1
+    fi
+}
+
+# =============================================================================
+# User Management Commands
+# =============================================================================
+
+cmd_user_create() {
+    require_root
+
+    print_section "Create New User"
+    echo ""
+    
+    # Interactive user creation
+    echo -e "${CYAN}Please provide the following information:${NC}"
+    echo ""
+    
+    # Username
+    read -p "$(echo -e "${BOLD}Username:${NC} ")" username
+    if [[ -z "$username" ]]; then
+        print_error "Username is required"
+        exit 1
+    fi
+    
+    # Check if user exists
+    if id "$username" &>/dev/null; then
+        print_error "User '$username' already exists"
+        exit 1
+    fi
+    
+    # Full name
+    read -p "$(echo -e "${BOLD}Full Name:${NC} ")" full_name
+    
+    # Email
+    read -p "$(echo -e "${BOLD}Email:${NC} ")" email
+    
+    # Group selection
+    echo ""
+    echo -e "${CYAN}Available groups:${NC}"
+    echo -e "  ${BOLD}1)${NC} bastion-admins   ${DIM}(Full sudo access, passwordless)${NC}"
+    echo -e "  ${BOLD}2)${NC} bastion-users    ${DIM}(Limited sudo access)${NC}"
+    echo -e "  ${BOLD}3)${NC} bastion-auditors ${DIM}(Read-only access)${NC}"
+    echo -e "  ${BOLD}4)${NC} bastion-services ${DIM}(Service accounts)${NC}"
+    echo ""
+    read -p "$(echo -e "${BOLD}Select group [1-4]:${NC} ")" group_choice
+    
+    case $group_choice in
+        1) group="bastion-admins" ;;
+        2) group="bastion-users" ;;
+        3) group="bastion-auditors" ;;
+        4) group="bastion-services" ;;
+        *) group="bastion-users" ;;
+    esac
+    
+    # SSH public key
+    echo ""
+    echo -e "${CYAN}SSH Public Key (paste and press Enter, or leave empty to skip):${NC}"
+    read -p "" ssh_key
+    
+    # Confirmation
+    echo ""
+    echo -e "${YELLOW}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${BOLD}Review User Details:${NC}"
+    echo -e "  ${ICON_BULLET} Username:  ${BOLD}$username${NC}"
+    echo -e "  ${ICON_BULLET} Full Name: $full_name"
+    echo -e "  ${ICON_BULLET} Email:     $email"
+    echo -e "  ${ICON_BULLET} Group:     ${BOLD}$group${NC}"
+    echo -e "  ${ICON_BULLET} SSH Key:   ${ssh_key:+Provided}${ssh_key:-Not provided}"
+    echo -e "${YELLOW}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo ""
+    
+    read -p "$(echo -e "${BOLD}Create this user? [y/N]:${NC} ")" confirm
+    if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
+        print_warning "User creation cancelled"
+        exit 0
+    fi
+    
+    # Create user
+    echo ""
+    print_info "Creating user '$username'..."
+    
+    useradd -m -c "$full_name" -s /bin/bash -G "$group" "$username"
+    
+    # Set up SSH key
+    if [[ -n "$ssh_key" ]]; then
+        mkdir -p "/home/$username/.ssh"
+        echo "$ssh_key" > "/home/$username/.ssh/authorized_keys"
+        chmod 700 "/home/$username/.ssh"
+        chmod 600 "/home/$username/.ssh/authorized_keys"
+        chown -R "$username:$username" "/home/$username/.ssh"
+    fi
+    
+    # Log the creation
+    echo "$(date -Iseconds) | CREATED | $username | $full_name | $email | $group | by $(whoami)" >> "$LOG_DIR/users.log"
+    
+    print_success "User '$username' created successfully!"
+    echo ""
+    echo -e "${DIM}User can now SSH using: ssh $username@$(hostname -f)${NC}"
+}
+
+cmd_user_list() {
+    print_section "Bastion Users"
+    echo ""
+    
+    # Header
+    printf "${BOLD}%-20s %-30s %-20s %-15s${NC}\n" "USERNAME" "FULL NAME" "GROUPS" "LAST LOGIN"
+    echo -e "${GRAY}────────────────────────────────────────────────────────────────────────────────${NC}"
+    
+    # List users in bastion groups
+    for group in bastion-admins bastion-users bastion-auditors bastion-services; do
+        if getent group "$group" &>/dev/null; then
+            members=$(getent group "$group" | cut -d: -f4 | tr ',' '\n')
+            for user in $members; do
+                if [[ -n "$user" ]]; then
+                    full_name=$(getent passwd "$user" | cut -d: -f5)
+                    last_login=$(lastlog -u "$user" 2>/dev/null | tail -1 | awk '{print $4, $5, $6}' || echo "Never")
+                    printf "%-20s %-30s %-20s %-15s\n" "$user" "${full_name:0:28}" "$group" "${last_login:0:13}"
+                fi
+            done
+        fi
+    done
+    echo ""
+}
+
+cmd_user_delete() {
+    require_root
+    local username="$1"
+    
+    if [[ -z "$username" ]]; then
+        print_error "Usage: $SCRIPT_NAME user delete <username>"
+        exit 1
+    fi
+    
+    if ! id "$username" &>/dev/null; then
+        print_error "User '$username' does not exist"
+        exit 1
+    fi
+    
+    print_warning "This will delete user '$username' and their home directory"
+    read -p "$(echo -e "${BOLD}Are you sure? [y/N]:${NC} ")" confirm
+    
+    if [[ "$confirm" =~ ^[Yy]$ ]]; then
+        userdel -r "$username" 2>/dev/null || userdel "$username"
+        echo "$(date -Iseconds) | DELETED | $username | by $(whoami)" >> "$LOG_DIR/users.log"
+        print_success "User '$username' deleted"
+    else
+        print_warning "Deletion cancelled"
+    fi
+}
+
+# =============================================================================
+# Audit Commands
+# =============================================================================
+
+cmd_audit_view() {
+    local lines="${1:-50}"
+    
+    print_section "Recent Audit Logs"
+    echo ""
+    
+    if [[ -f "$LOG_DIR/commands.log" ]]; then
+        echo -e "${CYAN}Command History (last $lines entries):${NC}"
+        echo ""
+        tail -n "$lines" "$LOG_DIR/commands.log" | while read -r line; do
+            echo -e "  ${DIM}$line${NC}"
+        done
+    else
+        print_warning "No command log found at $LOG_DIR/commands.log"
+    fi
+    echo ""
+}
+
+cmd_audit_search() {
+    local query="$1"
+    
+    if [[ -z "$query" ]]; then
+        print_error "Usage: $SCRIPT_NAME audit search <query>"
+        exit 1
+    fi
+    
+    print_section "Audit Search: $query"
+    echo ""
+    
+    if [[ -d "$LOG_DIR" ]]; then
+        grep -rh "$query" "$LOG_DIR"/*.log 2>/dev/null | while read -r line; do
+            echo -e "  ${DIM}$line${NC}"
+        done
+    else
+        print_warning "Log directory not found: $LOG_DIR"
+    fi
+    echo ""
+}
+
+cmd_audit_sessions() {
+    print_section "Active Sessions"
+    echo ""
+    
+    who | while read -r line; do
+        echo -e "  ${GREEN}${ICON_BULLET}${NC} $line"
+    done
+    echo ""
+    
+    print_info "Total active sessions: $(who | wc -l)"
+    echo ""
+}
+
+# =============================================================================
+# Status Commands
+# =============================================================================
+
+cmd_status_system() {
+    print_section "System Status"
+    echo ""
+    
+    # Hostname and OS
+    echo -e "  ${BOLD}Hostname:${NC}     $(hostname -f)"
+    echo -e "  ${BOLD}OS:${NC}           $(cat /etc/os-release 2>/dev/null | grep PRETTY_NAME | cut -d= -f2 | tr -d '"')"
+    echo -e "  ${BOLD}Kernel:${NC}       $(uname -r)"
+    echo -e "  ${BOLD}Uptime:${NC}       $(uptime -p | sed 's/up //')"
+    echo ""
+    
+    # Resources
+    print_section "Resources"
+    echo ""
+    
+    # CPU
+    local load=$(cat /proc/loadavg | awk '{print $1}')
+    echo -e "  ${BOLD}CPU Load:${NC}     $load"
+    
+    # Memory
+    local mem_info=$(free -h | awk '/^Mem:/ {printf "%s / %s (%.1f%%)", $3, $2, $3/$2*100}')
+    echo -e "  ${BOLD}Memory:${NC}       $mem_info"
+    
+    # Disk
+    local disk_info=$(df -h / | awk 'NR==2 {printf "%s / %s (%s)", $3, $2, $5}')
+    echo -e "  ${BOLD}Disk (/):${NC}     $disk_info"
+    echo ""
+    
+    # Services
+    print_section "Services"
+    echo ""
+    
+    local services=("sshd" "fail2ban" "auditd" "rsyslog")
+    for service in "${services[@]}"; do
+        if systemctl is-active --quiet "$service" 2>/dev/null; then
+            echo -e "  ${GREEN}${ICON_CHECK}${NC} $service is ${GREEN}running${NC}"
+        elif systemctl is-active --quiet "${service/sshd/ssh}" 2>/dev/null; then
+            echo -e "  ${GREEN}${ICON_CHECK}${NC} $service is ${GREEN}running${NC}"
+        else
+            echo -e "  ${RED}${ICON_CROSS}${NC} $service is ${RED}not running${NC}"
+        fi
+    done
+    echo ""
+}
+
+cmd_status_users() {
+    print_section "User Statistics"
+    echo ""
+    
+    local admin_count=$(getent group bastion-admins 2>/dev/null | cut -d: -f4 | tr ',' '\n' | grep -c . || echo 0)
+    local user_count=$(getent group bastion-users 2>/dev/null | cut -d: -f4 | tr ',' '\n' | grep -c . || echo 0)
+    local auditor_count=$(getent group bastion-auditors 2>/dev/null | cut -d: -f4 | tr ',' '\n' | grep -c . || echo 0)
+    local service_count=$(getent group bastion-services 2>/dev/null | cut -d: -f4 | tr ',' '\n' | grep -c . || echo 0)
+    
+    echo -e "  ${BOLD}Administrators:${NC}  $admin_count"
+    echo -e "  ${BOLD}Users:${NC}           $user_count"
+    echo -e "  ${BOLD}Auditors:${NC}        $auditor_count"
+    echo -e "  ${BOLD}Service Accts:${NC}   $service_count"
+    echo -e "  ${BOLD}────────────────${NC}"
+    echo -e "  ${BOLD}Total:${NC}           $((admin_count + user_count + auditor_count + service_count))"
+    echo ""
+    
+    echo -e "  ${BOLD}Active Sessions:${NC} $(who | wc -l)"
+    echo ""
+}
+
+# =============================================================================
+# Help Command
+# =============================================================================
+
+cmd_help() {
+    print_header
+    
+    echo -e "${BOLD}USAGE:${NC}"
+    echo -e "    $SCRIPT_NAME ${CYAN}<command>${NC} ${GREEN}[subcommand]${NC} ${YELLOW}[options]${NC}"
+    echo ""
+    
+    echo -e "${BOLD}COMMANDS:${NC}"
+    echo ""
+    
+    echo -e "    ${CYAN}user${NC}         User management commands"
+    echo -e "      ${GREEN}create${NC}     Create a new user (interactive)"
+    echo -e "      ${GREEN}list${NC}       List all bastion users"
+    echo -e "      ${GREEN}delete${NC}     Delete a user"
+    echo ""
+    
+    echo -e "    ${CYAN}audit${NC}        Audit log management"
+    echo -e "      ${GREEN}view${NC}       View recent audit logs"
+    echo -e "      ${GREEN}search${NC}     Search logs by keyword"
+    echo -e "      ${GREEN}sessions${NC}   Show active sessions"
+    echo ""
+    
+    echo -e "    ${CYAN}status${NC}       System status and health"
+    echo -e "      ${GREEN}system${NC}     Show system information"
+    echo -e "      ${GREEN}users${NC}      Show user statistics"
+    echo ""
+    
+    echo -e "    ${CYAN}version${NC}      Show version information"
+    echo -e "    ${CYAN}help${NC}         Show this help message"
+    echo ""
+    
+    echo -e "${BOLD}EXAMPLES:${NC}"
+    echo -e "    ${DIM}# Create a new user${NC}"
+    echo -e "    sudo $SCRIPT_NAME user create"
+    echo ""
+    echo -e "    ${DIM}# List all users${NC}"
+    echo -e "    $SCRIPT_NAME user list"
+    echo ""
+    echo -e "    ${DIM}# View last 100 audit entries${NC}"
+    echo -e "    $SCRIPT_NAME audit view 100"
+    echo ""
+    echo -e "    ${DIM}# Search for a specific user${NC}"
+    echo -e "    $SCRIPT_NAME audit search johndoe"
+    echo ""
+}
+
+cmd_version() {
+    echo ""
+    echo -e "${BOLD}Bastion CLI${NC} version ${GREEN}$VERSION${NC}"
+    echo -e "${DIM}Professional Bastion Host Administration Tool${NC}"
+    echo ""
+}
+
+# =============================================================================
+# Main Entry Point
+# =============================================================================
+
+main() {
+    local cmd="${1:-help}"
+    local subcmd="${2:-}"
+    shift 2 2>/dev/null || true
+    
+    case "$cmd" in
+        user)
+            case "$subcmd" in
+                create)   cmd_user_create "$@" ;;
+                list)     cmd_user_list "$@" ;;
+                delete)   cmd_user_delete "$@" ;;
+                *)        print_error "Unknown user command: $subcmd"; cmd_help ;;
+            esac
+            ;;
+        audit)
+            case "$subcmd" in
+                view)     cmd_audit_view "$@" ;;
+                search)   cmd_audit_search "$@" ;;
+                sessions) cmd_audit_sessions "$@" ;;
+                *)        print_error "Unknown audit command: $subcmd"; cmd_help ;;
+            esac
+            ;;
+        status)
+            case "$subcmd" in
+                system)   cmd_status_system "$@" ;;
+                users)    cmd_status_users "$@" ;;
+                "")       cmd_status_system "$@" ;;
+                *)        print_error "Unknown status command: $subcmd"; cmd_help ;;
+            esac
+            ;;
+        version|--version|-v)
+            cmd_version
+            ;;
+        help|--help|-h)
+            cmd_help
+            ;;
+        *)
+            print_error "Unknown command: $cmd"
+            echo ""
+            cmd_help
+            exit 1
+            ;;
+    esac
+}
+
+# Run main function
+main "$@"

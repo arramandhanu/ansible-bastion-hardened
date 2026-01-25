@@ -1,0 +1,55 @@
+---
+# =============================================================================
+# Common Role - Package Installation
+# =============================================================================
+
+- name: "packages | Install essential packages (Debian)"
+  ansible.builtin.apt:
+    name: "{{ common_essential_packages }}"
+    state: present
+    update_cache: true
+  when: ansible_os_family == 'Debian'
+
+- name: "packages | Install essential packages (RedHat)"
+  ansible.builtin.dnf:
+    name: "{{ common_essential_packages | difference(['apt-transport-https', 'software-properties-common', 'lsb-release']) }}"
+    state: present
+  when: ansible_os_family == 'RedHat'
+
+- name: "packages | Install RedHat-specific packages"
+  ansible.builtin.dnf:
+    name: "{{ common_rhel_packages }}"
+    state: present
+  when: ansible_os_family == 'RedHat'
+
+- name: "packages | Upgrade all packages (Debian)"
+  ansible.builtin.apt:
+    upgrade: safe
+    update_cache: true
+  when:
+    - ansible_os_family == 'Debian'
+    - common_upgrade_packages | bool
+
+- name: "packages | Upgrade all packages (RedHat)"
+  ansible.builtin.dnf:
+    name: "*"
+    state: latest
+    update_only: true
+  when:
+    - ansible_os_family == 'RedHat'
+    - common_upgrade_packages | bool
+
+- name: "packages | Remove unused packages (Debian)"
+  ansible.builtin.apt:
+    autoremove: true
+    autoclean: true
+  when:
+    - ansible_os_family == 'Debian'
+    - common_auto_remove_unused | bool
+
+- name: "packages | Remove unused packages (RedHat)"
+  ansible.builtin.dnf:
+    autoremove: true
+  when:
+    - ansible_os_family == 'RedHat'
+    - common_auto_remove_unused | bool

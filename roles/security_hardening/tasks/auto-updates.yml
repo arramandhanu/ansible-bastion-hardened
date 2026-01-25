@@ -1,0 +1,62 @@
+---
+# =============================================================================
+# Security Hardening Role - Automatic Updates
+# =============================================================================
+
+- name: "updates | Skip if disabled"
+  ansible.builtin.debug:
+    msg: "Automatic updates disabled, skipping configuration"
+  when: not security_auto_updates.enabled | bool
+
+# -----------------------------------------------------------------------------
+# Debian/Ubuntu - Unattended Upgrades
+# -----------------------------------------------------------------------------
+- name: "updates | Configure unattended-upgrades (Debian)"
+  when:
+    - ansible_os_family == 'Debian'
+    - security_auto_updates.enabled | bool
+  block:
+    - name: "updates | Install unattended-upgrades"
+      ansible.builtin.apt:
+        name:
+          - unattended-upgrades
+          - apt-listchanges
+        state: present
+
+    - name: "updates | Deploy unattended-upgrades configuration"
+      ansible.builtin.template:
+        src: auto-updates/50unattended-upgrades.j2
+        dest: /etc/apt/apt.conf.d/50unattended-upgrades
+        mode: "0644"
+
+    - name: "updates | Enable automatic updates"
+      ansible.builtin.template:
+        src: auto-updates/20auto-upgrades.j2
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        mode: "0644"
+
+# -----------------------------------------------------------------------------
+# RedHat/CentOS - DNF Automatic
+# -----------------------------------------------------------------------------
+- name: "updates | Configure dnf-automatic (RedHat)"
+  when:
+    - ansible_os_family == 'RedHat'
+    - security_auto_updates.enabled | bool
+  block:
+    - name: "updates | Install dnf-automatic"
+      ansible.builtin.dnf:
+        name: dnf-automatic
+        state: present
+
+    - name: "updates | Configure dnf-automatic"
+      ansible.builtin.template:
+        src: auto-updates/automatic.conf.j2
+        dest: /etc/dnf/automatic.conf
+        mode: "0644"
+
+    - name: "updates | Enable dnf-automatic timer"
+      ansible.builtin.systemd:
+        name: "{{ 'dnf-automatic-install.timer' if not security_auto_updates.security_only else 'dnf-automatic.timer' }}"
+        state: started
+        enabled: true
+        daemon_reload: true

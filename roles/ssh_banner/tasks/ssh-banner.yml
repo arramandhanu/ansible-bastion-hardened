@@ -1,0 +1,21 @@
+---
+# =============================================================================
+# SSH Banner Role - SSH Banner Configuration
+# =============================================================================
+
+- name: "ssh-banner | Deploy pre-login SSH banner"
+  ansible.builtin.template:
+    src: banner.j2
+    dest: /etc/ssh/banner
+    mode: "0644"
+    owner: root
+    group: root
+  notify: restart sshd
+
+- name: "ssh-banner | Ensure SSH is configured to show banner"
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "^#?Banner"
+    line: "Banner /etc/ssh/banner"
+    state: present
+  notify: restart sshd

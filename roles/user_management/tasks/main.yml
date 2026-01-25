@@ -1,0 +1,43 @@
+---
+# =============================================================================
+# User Management Role - Main Tasks
+# =============================================================================
+
+- name: "users | Display role information"
+  ansible.builtin.debug:
+    msg: |
+      ┌─────────────────────────────────────────────────────────────┐
+      │ 👥 User Management Role                                    │
+      ├─────────────────────────────────────────────────────────────┤
+      │ Groups to create : {{ (users_groups | default(users_default_groups)) | length }}
+      │ Users to manage  : {{ users_list | length }}
+      │ Default shell    : {{ users_default_shell }}
+      └─────────────────────────────────────────────────────────────┘
+  tags:
+    - users
+    - info
+
+- name: "users | Configure groups"
+  ansible.builtin.include_tasks: "groups.yml"
+  tags:
+    - users
+    - groups
+
+- name: "users | Configure sudo"
+  ansible.builtin.include_tasks: "sudo.yml"
+  tags:
+    - users
+    - sudo
+
+- name: "users | Configure skeleton directory"
+  ansible.builtin.include_tasks: "skel.yml"
+  tags:
+    - users
+    - skel
+
+- name: "users | Provision users"
+  ansible.builtin.include_tasks: "provision.yml"
+  when: users_list | length > 0
+  tags:
+    - users
+    - provision

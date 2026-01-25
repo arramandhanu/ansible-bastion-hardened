@@ -1,0 +1,157 @@
+---
+# =============================================================================
+# DevOps Tools Role - Cloud CLIs
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# AWS CLI v2
+# -----------------------------------------------------------------------------
+- name: "cloud | Install AWS CLI"
+  when: tools_cloud.aws_cli.enabled | bool
+  block:
+    - name: "cloud | Download AWS CLI"
+      ansible.builtin.unarchive:
+        src: "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip"
+        dest: "{{ tools_temp_dir }}"
+        remote_src: true
+
+    - name: "cloud | Install AWS CLI"
+      ansible.builtin.command:
+        cmd: "{{ tools_temp_dir }}/aws/install --update"
+      changed_when: true
+
+# -----------------------------------------------------------------------------
+# Google Cloud SDK
+# -----------------------------------------------------------------------------
+- name: "cloud | Install Google Cloud SDK"
+  when: tools_cloud.gcloud.enabled | bool
+  block:
+    - name: "cloud | Add Google Cloud SDK repository (Debian)"
+      ansible.builtin.shell: |
+        curl https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg
+        echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | tee /etc/apt/sources.list.d/google-cloud-sdk.list
+      when: ansible_os_family == 'Debian'
+      changed_when: true
+
+    - name: "cloud | Add Google Cloud SDK repository (RedHat)"
+      ansible.builtin.copy:
+        dest: /etc/yum.repos.d/google-cloud-sdk.repo
+        content: |
+          [google-cloud-cli]
+          name=Google Cloud CLI
+          baseurl=https://packages.cloud.google.com/yum/repos/cloud-sdk-el8-x86_64
+          enabled=1
+          gpgcheck=1
+          repo_gpgcheck=0
+          gpgkey=https://packages.cloud.google.com/yum/doc/rpm-package-key.gpg
+        mode: "0644"
+      when: ansible_os_family == 'RedHat'
+
+    - name: "cloud | Install Google Cloud SDK (Debian)"
+      ansible.builtin.apt:
+        name: google-cloud-cli
+        state: present
+        update_cache: true
+      when: ansible_os_family == 'Debian'
+
+    - name: "cloud | Install Google Cloud SDK (RedHat)"
+      ansible.builtin.dnf:
+        name: google-cloud-cli
+        state: present
+      when: ansible_os_family == 'RedHat'
+
+# -----------------------------------------------------------------------------
+# Azure CLI
+# -----------------------------------------------------------------------------
+- name: "cloud | Install Azure CLI"
+  when: tools_cloud.azure_cli.enabled | bool
+  block:
+    - name: "cloud | Add Azure CLI repository (Debian)"
+      ansible.builtin.shell: |
+        curl -sL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft.gpg
+        echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/repos/azure-cli/ $(lsb_release -cs) main" | tee /etc/apt/sources.list.d/azure-cli.list
+      when: ansible_os_family == 'Debian'
+      changed_when: true
+
+    - name: "cloud | Add Azure CLI repository (RedHat)"
+      ansible.builtin.copy:
+        dest: /etc/yum.repos.d/azure-cli.repo
+        content: |
+          [azure-cli]
+          name=Azure CLI
+          baseurl=https://packages.microsoft.com/yumrepos/azure-cli
+          enabled=1
+          gpgcheck=1
+          gpgkey=https://packages.microsoft.com/keys/microsoft.asc
+        mode: "0644"
+      when: ansible_os_family == 'RedHat'
+
+    - name: "cloud | Install Azure CLI (Debian)"
+      ansible.builtin.apt:
+        name: azure-cli
+        state: present
+        update_cache: true
+      when: ansible_os_family == 'Debian'
+
+    - name: "cloud | Install Azure CLI (RedHat)"
+      ansible.builtin.dnf:
+        name: azure-cli
+        state: present
+      when: ansible_os_family == 'RedHat'
+
+# -----------------------------------------------------------------------------
+# Alibaba Cloud CLI
+# -----------------------------------------------------------------------------
+- name: "cloud | Install Alibaba Cloud CLI"
+  when: tools_cloud.aliyun_cli.enabled | bool
+  block:
+    - name: "cloud | Get latest aliyun-cli version"
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/aliyun/aliyun-cli/releases/latest
+        return_content: true
+      register: aliyun_release
+
+    - name: "cloud | Download Alibaba Cloud CLI"
+      ansible.builtin.unarchive:
+        src: "https://github.com/aliyun/aliyun-cli/releases/download/{{ aliyun_release.json.tag_name }}/aliyun-cli-linux-{{ aliyun_release.json.tag_name | regex_replace('^v', '') }}-amd64.tgz"
+        dest: "{{ tools_install_dir }}"
+        remote_src: true
+        mode: "0755"
+
+# -----------------------------------------------------------------------------
+# GitHub CLI
+# -----------------------------------------------------------------------------
+- name: "cloud | Install GitHub CLI"
+  when: tools_vcs.gh_cli.enabled | bool
+  block:
+    - name: "cloud | Add GitHub CLI repository (Debian)"
+      ansible.builtin.shell: |
+        curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
+        echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | tee /etc/apt/sources.list.d/github-cli.list
+      when: ansible_os_family == 'Debian'
+      changed_when: true
+
+    - name: "cloud | Add GitHub CLI repository (RedHat)"
+      ansible.builtin.copy:
+        dest: /etc/yum.repos.d/gh-cli.repo
+        content: |
+          [gh-cli]
+          name=packages for the GitHub CLI
+          baseurl=https://cli.github.com/packages/rpm
+          enabled=1
+          gpgkey=https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x23F3D4EA75716059
+        mode: "0644"
+      when: ansible_os_family == 'RedHat'
+
+    - name: "cloud | Install GitHub CLI (Debian)"
+      ansible.builtin.apt:
+        name: gh
+        state: present
+        update_cache: true
+      when: ansible_os_family == 'Debian'
+
+    - name: "cloud | Install GitHub CLI (RedHat)"
+      ansible.builtin.dnf:
+        name: gh
+        state: present
+      when: ansible_os_family == 'RedHat'

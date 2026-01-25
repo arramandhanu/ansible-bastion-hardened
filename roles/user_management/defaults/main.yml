@@ -1,0 +1,124 @@
+---
+# =============================================================================
+# User Management Role - Default Variables
+# =============================================================================
+# Configure user accounts, groups, and access permissions.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# User Configuration Defaults
+# -----------------------------------------------------------------------------
+users_default_shell: "{{ user_config.default_shell | default('/bin/bash') }}"
+users_home_base: "{{ user_config.home_base | default('/home') }}"
+users_skel_dir: "{{ user_config.skel_directory | default('/etc/skel') }}"
+
+# Password policy
+users_password_policy:
+  min_days: "{{ user_config.password_policy.min_days | default(0) }}"
+  max_days: "{{ user_config.password_policy.max_days | default(90) }}"
+  warn_days: "{{ user_config.password_policy.warn_days | default(14) }}"
+  inactive_days: "{{ user_config.password_policy.inactive_days | default(30) }}"
+
+# SSH key settings
+users_ssh_key_type: "{{ user_config.ssh_keys.key_type | default('ed25519') }}"
+users_authorized_keys_file: "{{ user_config.ssh_keys.authorized_keys_file | default('.ssh/authorized_keys') }}"
+
+# -----------------------------------------------------------------------------
+# Groups Configuration
+# -----------------------------------------------------------------------------
+# Default groups to create on the bastion host
+users_groups: "{{ user_groups | default({}) }}"
+
+# Default groups from group_vars/all.yml
+users_default_groups:
+  bastion-admins:
+    gid: 2000
+    description: "Bastion administrators with full sudo access"
+    sudo_access: "ALL=(ALL) NOPASSWD: ALL"
+    ssh_access: true
+    session_recording: true
+
+  bastion-users:
+    gid: 2001
+    description: "Standard bastion users with limited access"
+    sudo_access: "ALL=(ALL) NOPASSWD: /usr/bin/kubectl, /usr/local/bin/helm, /usr/bin/docker"
+    ssh_access: true
+    session_recording: true
+
+  bastion-auditors:
+    gid: 2002
+    description: "Auditors with read-only access"
+    sudo_access: ""
+    ssh_access: true
+    session_recording: true
+
+  bastion-services:
+    gid: 2003
+    description: "Service accounts for automation tools"
+    sudo_access: "ALL=(ALL) NOPASSWD: ALL"
+    ssh_access: true
+    session_recording: false
+
+# -----------------------------------------------------------------------------
+# User Templates
+# -----------------------------------------------------------------------------
+# Users to provision automatically
+# Override this in your inventory to add users
+users_list: []
+
+# Example user template structure:
+# users_list:
+#   - username: johndoe
+#     full_name: "John Doe"
+#     email: johndoe@company.com
+#     groups:
+#       - bastion-admins
+#     ssh_public_keys:
+#       - "ssh-ed25519 AAAA... johndoe@laptop"
+#     sudo_access: passwordless  # 'passwordless', 'password', or 'none'
+#     shell: /bin/bash
+#     state: present  # 'present' or 'absent'
+#     expiry_date: null  # or 'YYYY-MM-DD'
+#     comment: "DevOps Engineer"
+
+# -----------------------------------------------------------------------------
+# Sudo Configuration
+# -----------------------------------------------------------------------------
+users_sudo_config:
+  # Defaults for all sudo users
+  defaults:
+    - "!visiblepw"
+    - "always_set_home"
+    - "match_group_by_gid"
+    - "env_reset"
+    - 'env_keep = "COLORS DISPLAY HOSTNAME HISTSIZE KDEDIR LS_COLORS MAIL PS1 PS2 QTDIR USERNAME LANG LC_*"'
+    - "secure_path = /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    - "logfile = /var/log/sudo.log"
+    - "log_input"
+    - "log_output"
+
+  # Enable insults for fun (optional)
+  enable_insults: false
+
+  # Require tty for sudo
+  requiretty: false
+
+# -----------------------------------------------------------------------------
+# SSH Skeleton Configuration
+# -----------------------------------------------------------------------------
+users_skel_config:
+  # bashrc customizations for new users
+  bashrc_additions: |
+    # Bastion Host User Configuration
+    # Managed by Ansible
+    
+    # Enable command history timestamping
+    export HISTTIMEFORMAT="%Y-%m-%d %H:%M:%S "
+    export HISTSIZE=10000
+    export HISTFILESIZE=10000
+    
+    # Custom prompt for bastion
+    PS1='\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
+    
+    # Reminder that session is being recorded
+    echo -e "\n\033[1;33m⚠️  This session is being recorded for audit purposes.\033[0m\n"

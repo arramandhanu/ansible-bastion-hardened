@@ -1,0 +1,32 @@
+// Unattended-Upgrade configuration
+// Managed by Ansible - Do not edit manually
+
+Unattended-Upgrade::Allowed-Origins {
+{% if security_auto_updates.security_only %}
+    "${distro_id}:${distro_codename}-security";
+{% else %}
+    "${distro_id}:${distro_codename}";
+    "${distro_id}:${distro_codename}-security";
+    "${distro_id}:${distro_codename}-updates";
+{% endif %}
+};
+
+// Remove unused dependencies
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+
+// Automatically reboot if required
+{% if security_auto_updates.reboot_if_required %}
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "02:00";
+{% else %}
+Unattended-Upgrade::Automatic-Reboot "false";
+{% endif %}
+
+// Logging
+Unattended-Upgrade::SyslogEnable "true";
+Unattended-Upgrade::SyslogFacility "daemon";
+
+// Email notifications
+//Unattended-Upgrade::Mail "root";
+//Unattended-Upgrade::MailReport "on-change";

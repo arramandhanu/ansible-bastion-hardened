@@ -1,0 +1,41 @@
+---
+# =============================================================================
+# Audit Logging Role - Auditd Configuration
+# =============================================================================
+
+- name: "auditd | Install auditd (Debian)"
+  ansible.builtin.apt:
+    name:
+      - auditd
+      - audispd-plugins
+    state: present
+  when: ansible_os_family == 'Debian'
+
+- name: "auditd | Install auditd (RedHat)"
+  ansible.builtin.dnf:
+    name:
+      - audit
+      - audit-libs
+    state: present
+  when: ansible_os_family == 'RedHat'
+
+- name: "auditd | Deploy auditd configuration"
+  ansible.builtin.template:
+    src: auditd.conf.j2
+    dest: /etc/audit/auditd.conf
+    mode: "0640"
+    backup: true
+  notify: restart auditd
+
+- name: "auditd | Deploy audit rules"
+  ansible.builtin.template:
+    src: audit.rules.j2
+    dest: /etc/audit/rules.d/99-bastion.rules
+    mode: "0640"
+  notify: reload audit rules
+
+- name: "auditd | Enable and start auditd"
+  ansible.builtin.service:
+    name: auditd
+    state: started
+    enabled: true

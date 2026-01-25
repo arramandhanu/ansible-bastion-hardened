@@ -1,0 +1,106 @@
+# =============================================================================
+# SSH Server Configuration - Hardened
+# =============================================================================
+# Managed by Ansible - Do not edit manually
+# Template: roles/security_hardening/templates/sshd_config.j2
+# Generated: {{ ansible_date_time.iso8601 }}
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Network Settings
+# -----------------------------------------------------------------------------
+Port {{ security_ssh_config.port }}
+AddressFamily {{ security_ssh_config.address_family }}
+ListenAddress {{ security_ssh_config.listen_address }}
+
+# -----------------------------------------------------------------------------
+# Host Keys
+# -----------------------------------------------------------------------------
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_rsa_key
+
+# -----------------------------------------------------------------------------
+# Cryptographic Settings
+# -----------------------------------------------------------------------------
+KexAlgorithms {{ security_ssh_kex_algorithms | join(',') }}
+Ciphers {{ security_ssh_ciphers | join(',') }}
+MACs {{ security_ssh_macs | join(',') }}
+HostKeyAlgorithms {{ security_ssh_host_key_algorithms | join(',') }}
+
+# -----------------------------------------------------------------------------
+# Authentication
+# -----------------------------------------------------------------------------
+PermitRootLogin {{ security_ssh_config.permit_root_login }}
+MaxAuthTries {{ security_ssh_config.max_auth_tries }}
+MaxSessions {{ security_ssh_config.max_sessions }}
+MaxStartups {{ security_ssh_config.max_startups }}
+
+PubkeyAuthentication {{ security_ssh_config.pubkey_authentication }}
+AuthorizedKeysFile .ssh/authorized_keys
+
+PasswordAuthentication {{ security_ssh_config.password_authentication }}
+PermitEmptyPasswords {{ security_ssh_config.permit_empty_passwords }}
+ChallengeResponseAuthentication {{ security_ssh_config.challenge_response_authentication }}
+
+KerberosAuthentication {{ security_ssh_config.kerberos_authentication }}
+GSSAPIAuthentication {{ security_ssh_config.gssapi_authentication }}
+
+# -----------------------------------------------------------------------------
+# Session Settings
+# -----------------------------------------------------------------------------
+LoginGraceTime {{ security_ssh_config.login_grace_time }}
+ClientAliveInterval {{ security_ssh_config.client_alive_interval }}
+ClientAliveCountMax {{ security_ssh_config.client_alive_count_max }}
+
+# -----------------------------------------------------------------------------
+# Security Features
+# -----------------------------------------------------------------------------
+X11Forwarding {{ security_ssh_config.x11_forwarding }}
+AllowAgentForwarding {{ security_ssh_config.allow_agent_forwarding }}
+AllowTcpForwarding {{ security_ssh_config.allow_tcp_forwarding }}
+GatewayPorts {{ security_ssh_config.gateway_ports }}
+PermitTunnel {{ security_ssh_config.permit_tunnel }}
+PermitUserEnvironment no
+StrictModes yes
+
+# -----------------------------------------------------------------------------
+# Logging
+# -----------------------------------------------------------------------------
+SyslogFacility {{ security_ssh_config.syslog_facility }}
+LogLevel {{ security_ssh_config.log_level }}
+
+# -----------------------------------------------------------------------------
+# Access Control
+# -----------------------------------------------------------------------------
+{% if security_ssh_allowed_users | length > 0 %}
+AllowUsers {{ security_ssh_allowed_users | join(' ') }}
+{% endif %}
+{% if security_ssh_allowed_groups | length > 0 %}
+AllowGroups {{ security_ssh_allowed_groups | join(' ') }}
+{% endif %}
+
+# -----------------------------------------------------------------------------
+# Banner and MOTD
+# -----------------------------------------------------------------------------
+Banner {{ security_ssh_config.banner }}
+PrintMotd {{ security_ssh_config.print_motd }}
+PrintLastLog {{ security_ssh_config.print_last_log }}
+
+# -----------------------------------------------------------------------------
+# Environment
+# -----------------------------------------------------------------------------
+AcceptEnv {{ security_ssh_config.accept_env }}
+
+# -----------------------------------------------------------------------------
+# Subsystems
+# -----------------------------------------------------------------------------
+Subsystem sftp {{ security_ssh_config.subsystem_sftp }}
+
+# -----------------------------------------------------------------------------
+# PAM Configuration
+# -----------------------------------------------------------------------------
+UsePAM yes
+
+# =============================================================================
+# End of SSH Configuration
+# =============================================================================

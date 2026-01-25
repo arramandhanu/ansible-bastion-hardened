@@ -1,0 +1,19 @@
+---
+# =============================================================================
+# Security Hardening Role - Handlers
+# =============================================================================
+
+- name: "restart sshd"
+  ansible.builtin.service:
+    name: "{{ 'ssh' if ansible_os_family == 'Debian' else 'sshd' }}"
+    state: restarted
+
+- name: "restart fail2ban"
+  ansible.builtin.service:
+    name: fail2ban
+    state: restarted
+
+- name: "reload firewall"
+  ansible.builtin.service:
+    name: "{{ 'ufw' if ansible_os_family == 'Debian' else 'firewalld' }}"
+    state: reloaded

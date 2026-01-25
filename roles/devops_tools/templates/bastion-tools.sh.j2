@@ -1,0 +1,79 @@
+# =============================================================================
+# Bastion DevOps Tools Environment
+# =============================================================================
+# Managed by Ansible - Do not edit manually
+# =============================================================================
+
+# Add local bin to PATH
+export PATH="/usr/local/bin:$PATH"
+
+# Kubernetes aliases
+{% if tools_kubernetes.kubectl.enabled %}
+alias k='kubectl'
+alias kgp='kubectl get pods'
+alias kgs='kubectl get svc'
+alias kgn='kubectl get nodes'
+alias kga='kubectl get all'
+alias kd='kubectl describe'
+alias kl='kubectl logs'
+alias kex='kubectl exec -it'
+{% endif %}
+
+{% if tools_kubernetes.helm.enabled %}
+alias h='helm'
+alias hl='helm list'
+alias hi='helm install'
+alias hu='helm upgrade'
+alias hd='helm delete'
+{% endif %}
+
+# Terraform aliases
+{% if tools_iac.terraform.enabled %}
+alias tf='terraform'
+alias tfi='terraform init'
+alias tfp='terraform plan'
+alias tfa='terraform apply'
+alias tfd='terraform destroy'
+alias tfo='terraform output'
+{% endif %}
+
+# Docker aliases
+{% if tools_containers.docker_cli.enabled %}
+alias d='docker'
+alias dps='docker ps'
+alias di='docker images'
+alias dex='docker exec -it'
+alias dl='docker logs'
+{% endif %}
+
+# Git aliases
+{% if tools_vcs.git.enabled %}
+alias g='git'
+alias gs='git status'
+alias gp='git pull'
+alias gc='git commit'
+alias gd='git diff'
+alias gl='git log --oneline -20'
+{% endif %}
+
+# AWS aliases
+{% if tools_cloud.aws_cli.enabled %}
+alias awsw='aws sts get-caller-identity'
+{% endif %}
+
+# Quick navigation
+alias ..='cd ..'
+alias ...='cd ../..'
+alias l='ls -la'
+alias ll='ls -lah'
+
+# Safety aliases
+alias rm='rm -i'
+alias mv='mv -i'
+alias cp='cp -i'
+
+# Color support
+alias grep='grep --color=auto'
+alias fgrep='fgrep --color=auto'
+alias egrep='egrep --color=auto'
+alias diff='diff --color=auto'

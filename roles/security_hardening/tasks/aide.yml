@@ -1,0 +1,67 @@
+---
+# =============================================================================
+# Security Hardening Role - AIDE Configuration
+# =============================================================================
+
+- name: "aide | Install AIDE (Debian)"
+  ansible.builtin.apt:
+    name:
+      - aide
+      - aide-common
+    state: present
+  when: ansible_os_family == 'Debian'
+
+- name: "aide | Install AIDE (RedHat)"
+  ansible.builtin.dnf:
+    name: aide
+    state: present
+  when: ansible_os_family == 'RedHat'
+
+- name: "aide | Ensure database directory exists"
+  ansible.builtin.file:
+    path: /var/lib/aide
+    state: directory
+    mode: "0700"
+    owner: root
+    group: root
+
+- name: "aide | Deploy AIDE configuration"
+  ansible.builtin.template:
+    src: aide/aide.conf.j2
+    dest: "{{ '/etc/aide/aide.conf' if ansible_os_family == 'Debian' else '/etc/aide.conf' }}"
+    mode: "0600"
+    backup: true
+
+- name: "aide | Check if database exists"
+  ansible.builtin.stat:
+    path: "{{ security_aide.database_path }}"
+  register: aide_db
+
+- name: "aide | Initialize AIDE database"
+  ansible.builtin.command: >
+    {{ 'aideinit' if ansible_os_family == 'Debian' else 'aide --init' }}
+  when: not aide_db.stat.exists
+  changed_when: true
+  async: 600
+  poll: 30
+
+- name: "aide | Move new database to active location (RedHat)"
+  ansible.builtin.command: >
+    mv {{ security_aide.database_new_path }} {{ security_aide.database_path }}
+  args:
+    creates: "{{ security_aide.database_path }}"
+    removes: "{{ security_aide.database_new_path }}"
+  when:
+    - ansible_os_family == 'RedHat'
+    - not aide_db.stat.exists
+
+- name: "aide | Create cron job for daily checks"
+  ansible.builtin.cron:
+    name: "AIDE daily integrity check"
+    minute: "{{ security_aide.check_schedule.split()[0] }}"
+    hour: "{{ security_aide.check_schedule.split()[1] }}"
+    day: "{{ security_aide.check_schedule.split()[2] }}"
+    month: "{{ security_aide.check_schedule.split()[3] }}"
+    weekday: "{{ security_aide.check_schedule.split()[4] }}"
+    job: "/usr/bin/aide --check | mail -s 'AIDE Report for {{ ansible_hostname }}' {{ security_aide.report_email }}"
+    user: root

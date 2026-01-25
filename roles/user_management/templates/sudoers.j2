@@ -1,0 +1,40 @@
+# =============================================================================
+# Sudoers Configuration
+# =============================================================================
+# Managed by Ansible - Do not edit manually
+# Template: roles/user_management/templates/sudoers.j2
+# =============================================================================
+
+# Default specifications
+{% for default in users_sudo_config.defaults %}
+Defaults    {{ default }}
+{% endfor %}
+
+{% if users_sudo_config.enable_insults %}
+Defaults    insults
+{% endif %}
+
+{% if users_sudo_config.requiretty %}
+Defaults    requiretty
+{% endif %}
+
+# Host alias specification
+# Host_Alias    BASTION = localhost
+
+# User alias specification
+# User_Alias    ADMINS = admin1, admin2
+
+# Command alias specification
+# Cmnd_Alias    SERVICES = /usr/bin/systemctl
+
+# Root can do anything
+root    ALL=(ALL:ALL) ALL
+
+# Allow members of group sudo to execute any command (Debian)
+%sudo   ALL=(ALL:ALL) ALL
+
+# Allow members of group wheel to execute any command (RedHat)
+%wheel  ALL=(ALL:ALL) ALL
+
+# Include additional configurations from sudoers.d
+@includedir /etc/sudoers.d

@@ -1,0 +1,24 @@
+---
+# =============================================================================
+# Audit Logging Role - Command History
+# =============================================================================
+
+- name: "history | Deploy global bash history configuration"
+  ansible.builtin.template:
+    src: bash-history.sh.j2
+    dest: /etc/profile.d/bastion-history.sh
+    mode: "0644"
+
+- name: "history | Configure rsyslog for command logging"
+  ansible.builtin.template:
+    src: rsyslog-commands.conf.j2
+    dest: /etc/rsyslog.d/bastion-commands.conf
+    mode: "0644"
+  notify: restart rsyslog
+  when: audit_history.syslog_enabled | bool
+
+- name: "history | Ensure rsyslog is running"
+  ansible.builtin.service:
+    name: rsyslog
+    state: started
+    enabled: true

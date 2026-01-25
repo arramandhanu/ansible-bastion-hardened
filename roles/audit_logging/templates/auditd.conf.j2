@@ -1,0 +1,35 @@
+# =============================================================================
+# Auditd Configuration
+# =============================================================================
+# Managed by Ansible - Do not edit manually
+# =============================================================================
+
+local_events = yes
+write_logs = yes
+log_file = {{ audit_auditd.log_file }}
+log_group = root
+log_format = {{ audit_auditd.log_format }}
+flush = {{ audit_auditd.flush }}
+freq = {{ audit_auditd.freq }}
+max_log_file = {{ audit_auditd.max_log_file }}
+num_logs = {{ audit_auditd.num_logs }}
+priority_boost = 4
+name_format = HOSTNAME
+max_log_file_action = {{ audit_auditd.max_log_file_action }}
+space_left = {{ audit_auditd.space_left }}
+space_left_action = {{ audit_auditd.space_left_action }}
+admin_space_left = {{ audit_auditd.admin_space_left }}
+admin_space_left_action = {{ audit_auditd.admin_space_left_action }}
+disk_full_action = {{ audit_auditd.disk_full_action }}
+disk_error_action = {{ audit_auditd.disk_error_action }}
+use_libwrap = yes
+tcp_listen_queue = 5
+tcp_max_per_addr = 1
+tcp_client_max_idle = 0
+transport = TCP
+krb5_principal = auditd
+distribute_network = no
+q_depth = 1200
+overflow_action = syslog
+max_restarts = 10
+plugin_dir = /etc/audit/plugins.d

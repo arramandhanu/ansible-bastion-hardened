@@ -1,0 +1,41 @@
+---
+# =============================================================================
+# Common Role - System Configuration
+# =============================================================================
+
+- name: "system | Set timezone"
+  community.general.timezone:
+    name: "{{ common_timezone }}"
+  notify: restart cron
+
+- name: "system | Generate locale"
+  community.general.locale_gen:
+    name: "{{ common_locale }}"
+    state: present
+  when: ansible_os_family == 'Debian'
+
+- name: "system | Set default locale (Debian)"
+  ansible.builtin.copy:
+    dest: /etc/default/locale
+    content: |
+      LANG={{ common_locale }}
+      LANGUAGE={{ common_language }}
+      LC_ALL={{ common_locale }}
+    mode: "0644"
+  when: ansible_os_family == 'Debian'
+
+- name: "system | Set default locale (RedHat)"
+  ansible.builtin.lineinfile:
+    path: /etc/locale.conf
+    regexp: "^LANG="
+    line: "LANG={{ common_locale }}"
+    create: true
+    mode: "0644"
+  when: ansible_os_family == 'RedHat'
+
+- name: "system | Configure resource limits"
+  ansible.builtin.template:
+    src: limits.conf.j2
+    dest: /etc/security/limits.d/99-bastion.conf
+    mode: "0644"
+  when: common_configure_limits | bool

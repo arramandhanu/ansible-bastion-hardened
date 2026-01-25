@@ -1,0 +1,45 @@
+---
+# =============================================================================
+# User Management Role - Metadata
+# =============================================================================
+# Manages user accounts, groups, SSH keys, and sudo permissions on bastion hosts.
+# Supports template-based user creation with enhanced permission control.
+#
+# CAPABILITIES:
+#   - User and group management
+#   - SSH key-based authentication
+#   - Sudo configuration (including passwordless sudo)
+#   - Template-based user provisioning
+#   - Password policy enforcement
+#
+# DEPENDENCIES:
+#   - common role
+# =============================================================================
+
+dependencies:
+  - role: common
+
+galaxy_info:
+  author: "DevOps Team"
+  description: "User and access management for bastion hosts"
+  license: "MIT"
+  min_ansible_version: "2.12"
+  platforms:
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+    - name: Debian
+      versions:
+        - bullseye
+        - bookworm
+  galaxy_tags:
+    - users
+    - security
+    - ssh
+    - sudo
+    - bastion

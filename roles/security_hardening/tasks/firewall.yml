@@ -1,0 +1,85 @@
+---
+# =============================================================================
+# Security Hardening Role - Firewall Configuration
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Debian/Ubuntu - UFW Configuration
+# -----------------------------------------------------------------------------
+- name: "firewall | Configure UFW (Debian)"
+  when:
+    - ansible_os_family == 'Debian'
+    - security_firewall.enabled | bool
+  block:
+    - name: "firewall | Install UFW"
+      ansible.builtin.apt:
+        name: ufw
+        state: present
+
+    - name: "firewall | Set default deny incoming"
+      community.general.ufw:
+        direction: incoming
+        default: deny
+
+    - name: "firewall | Set default allow outgoing"
+      community.general.ufw:
+        direction: outgoing
+        default: allow
+
+    - name: "firewall | Allow configured ports"
+      community.general.ufw:
+        rule: allow
+        port: "{{ item.port | string }}"
+        proto: "{{ item.proto | default('tcp') }}"
+        comment: "{{ item.comment | default('') }}"
+      loop: "{{ security_firewall.allowed_ports }}"
+
+    - name: "firewall | Enable rate limiting for SSH"
+      community.general.ufw:
+        rule: limit
+        port: "{{ security_ssh_config.port | string }}"
+        proto: tcp
+        comment: "SSH rate limiting"
+      when: security_firewall.ssh_rate_limit.enabled | bool
+
+    - name: "firewall | Enable UFW"
+      community.general.ufw:
+        state: enabled
+        logging: "on"
+
+# -----------------------------------------------------------------------------
+# RedHat/CentOS - Firewalld Configuration
+# -----------------------------------------------------------------------------
+- name: "firewall | Configure firewalld (RedHat)"
+  when:
+    - ansible_os_family == 'RedHat'
+    - security_firewall.enabled | bool
+  block:
+    - name: "firewall | Install firewalld"
+      ansible.builtin.dnf:
+        name: firewalld
+        state: present
+
+    - name: "firewall | Start and enable firewalld"
+      ansible.builtin.service:
+        name: firewalld
+        state: started
+        enabled: true
+
+    - name: "firewall | Configure default zone"
+      ansible.posix.firewalld:
+        zone: public
+        permanent: true
+        state: enabled
+
+    - name: "firewall | Allow configured ports"
+      ansible.posix.firewalld:
+        port: "{{ item.port }}/{{ item.proto | default('tcp') }}"
+        permanent: true
+        immediate: true
+        state: enabled
+      loop: "{{ security_firewall.allowed_ports }}"
+
+    - name: "firewall | Reload firewalld"
+      ansible.builtin.command: firewall-cmd --reload
+      changed_when: false

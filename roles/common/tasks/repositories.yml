@@ -1,0 +1,46 @@
+---
+# =============================================================================
+# Common Role - Repository Configuration
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Debian/Ubuntu Repository Configuration
+# -----------------------------------------------------------------------------
+- name: "repositories | Configure APT repositories (Debian)"
+  when: ansible_os_family == 'Debian'
+  block:
+    - name: "repositories | Update APT cache"
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+      changed_when: false
+
+    - name: "repositories | Install prerequisite packages for APT"
+      ansible.builtin.apt:
+        name: "{{ common_debian_packages }}"
+        state: present
+
+# -----------------------------------------------------------------------------
+# RedHat/CentOS Repository Configuration
+# -----------------------------------------------------------------------------
+- name: "repositories | Configure YUM/DNF repositories (RedHat)"
+  when: ansible_os_family == 'RedHat'
+  block:
+    - name: "repositories | Install EPEL repository"
+      ansible.builtin.dnf:
+        name: epel-release
+        state: present
+      when: ansible_distribution != 'Fedora'
+
+    - name: "repositories | Install yum-utils"
+      ansible.builtin.dnf:
+        name: yum-utils
+        state: present
+
+    - name: "repositories | Enable PowerTools/CRB repository"
+      ansible.builtin.command: >
+        dnf config-manager --set-enabled
+        {{ 'crb' if ansible_distribution_major_version | int >= 9 else 'powertools' }}
+      changed_when: false
+      failed_when: false
+      when: ansible_distribution in ['CentOS', 'Rocky', 'AlmaLinux']

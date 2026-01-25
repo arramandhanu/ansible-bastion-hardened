@@ -1,0 +1,42 @@
+---
+# =============================================================================
+# Common Role - Time Synchronization
+# =============================================================================
+
+- name: "time | Install chrony (Debian)"
+  ansible.builtin.apt:
+    name: chrony
+    state: present
+  when:
+    - ansible_os_family == 'Debian'
+    - common_chrony_enabled | bool
+
+- name: "time | Install chrony (RedHat)"
+  ansible.builtin.dnf:
+    name: chrony
+    state: present
+  when:
+    - ansible_os_family == 'RedHat'
+    - common_chrony_enabled | bool
+
+- name: "time | Configure chrony"
+  ansible.builtin.template:
+    src: chrony.conf.j2
+    dest: "{{ '/etc/chrony/chrony.conf' if ansible_os_family == 'Debian' else '/etc/chrony.conf' }}"
+    mode: "0644"
+    backup: true
+  notify: restart chrony
+  when: common_chrony_enabled | bool
+
+- name: "time | Enable and start chrony"
+  ansible.builtin.service:
+    name: "{{ 'chrony' if ansible_os_family == 'Debian' else 'chronyd' }}"
+    state: started
+    enabled: true
+  when: common_chrony_enabled | bool
+
+- name: "time | Synchronize time immediately"
+  ansible.builtin.command: chronyc makestep
+  changed_when: false
+  failed_when: false
+  when: common_chrony_enabled | bool

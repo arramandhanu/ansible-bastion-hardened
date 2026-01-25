@@ -1,0 +1,97 @@
+---
+# =============================================================================
+# Security Hardening Role - Additional Hardening Measures
+# =============================================================================
+
+- name: "hardening | Disable unused network protocols"
+  ansible.builtin.copy:
+    dest: /etc/modprobe.d/bastion-network-protocols.conf
+    content: |
+      # Bastion Host - Disable unused network protocols
+      # Managed by Ansible - Do not edit manually
+      install dccp /bin/true
+      install sctp /bin/true
+      install rds /bin/true
+      install tipc /bin/true
+    mode: "0644"
+
+- name: "hardening | Ensure permissions on /etc/passwd"
+  ansible.builtin.file:
+    path: /etc/passwd
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: "hardening | Ensure permissions on /etc/shadow"
+  ansible.builtin.file:
+    path: /etc/shadow
+    owner: root
+    group: "{{ 'shadow' if ansible_os_family == 'Debian' else 'root' }}"
+    mode: "0640"
+
+- name: "hardening | Ensure permissions on /etc/group"
+  ansible.builtin.file:
+    path: /etc/group
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: "hardening | Ensure permissions on /etc/gshadow"
+  ansible.builtin.file:
+    path: /etc/gshadow
+    owner: root
+    group: "{{ 'shadow' if ansible_os_family == 'Debian' else 'root' }}"
+    mode: "0640"
+
+- name: "hardening | Set sticky bit on world-writable directories"
+  ansible.builtin.shell: |
+    df --local -P | awk {'if (NR!=1) print $6'} | xargs -I '{}' find '{}' -xdev -type d \( -perm -0002 -a ! -perm -1000 \) 2>/dev/null | xargs -I '{}' chmod a+t '{}'
+  changed_when: false
+  failed_when: false
+
+- name: "hardening | Disable USB storage (optional)"
+  ansible.builtin.copy:
+    dest: /etc/modprobe.d/usb-storage.conf
+    content: |
+      # Disable USB storage for security
+      install usb-storage /bin/true
+    mode: "0644"
+  when: false  # Enable if needed
+
+- name: "hardening | Configure login definitions"
+  ansible.builtin.lineinfile:
+    path: /etc/login.defs
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+    state: present
+  loop:
+    - { regexp: "^PASS_MAX_DAYS", line: "PASS_MAX_DAYS   90" }
+    - { regexp: "^PASS_MIN_DAYS", line: "PASS_MIN_DAYS   1" }
+    - { regexp: "^PASS_WARN_AGE", line: "PASS_WARN_AGE   14" }
+    - { regexp: "^UMASK", line: "UMASK           027" }
+
+- name: "hardening | Restrict cron to authorized users"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/cron.deny
+    - /etc/at.deny
+
+- name: "hardening | Create cron.allow"
+  ansible.builtin.copy:
+    dest: /etc/cron.allow
+    content: |
+      root
+    mode: "0600"
+    owner: root
+    group: root
+
+- name: "hardening | Create at.allow"
+  ansible.builtin.copy:
+    dest: /etc/at.allow
+    content: |
+      root
+    mode: "0600"
+    owner: root
+    group: root

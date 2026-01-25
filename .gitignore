@@ -1,0 +1,41 @@
+# Bastion Host Ansible project
+.ansible_cache/
+.ansible_retry/
+*.retry
+logs/
+*.log
+
+# Python
+*.pyc
+__pycache__/
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets - NEVER commit these
+*.vault
+*vault*.yml
+secrets.yml
+passwords.yml
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# Backup files
+*.bak
+*.orig
+*.backup
+
+# Documentation
+docs/PROJECT_STRUCTURE.md

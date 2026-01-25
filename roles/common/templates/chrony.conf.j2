@@ -1,0 +1,26 @@
+# =============================================================================
+# Chrony NTP Configuration
+# =============================================================================
+# Managed by Ansible - Do not edit manually
+# Template: roles/common/templates/chrony.conf.j2
+# =============================================================================
+
+# NTP Servers
+{% for server in common_ntp_servers %}
+server {{ server }} iburst
+{% endfor %}
+
+# Record the rate at which the system clock gains/loses time.
+driftfile /var/lib/chrony/drift
+
+# Allow the system clock to be stepped in the first three updates
+makestep 1.0 3
+
+# Enable kernel synchronization of the real-time clock (RTC).
+rtcsync
+
+# Specify directory for log files.
+logdir /var/log/chrony
+
+# Select which information is logged.
+log measurements statistics tracking

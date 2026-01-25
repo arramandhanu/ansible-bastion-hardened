@@ -1,0 +1,30 @@
+#!/bin/bash
+# =============================================================================
+# Session Recording Script
+# =============================================================================
+# Managed by Ansible - Do not edit manually
+# Records terminal sessions using the 'script' command
+# =============================================================================
+
+SESSION_LOG_DIR="{{ audit_session_recording.log_path }}"
+USER="${USER:-$(whoami)}"
+SESSION_ID="$(date +%Y%m%d_%H%M%S)_$$"
+LOG_FILE="${SESSION_LOG_DIR}/${USER}_${SESSION_ID}.log"
+TIMING_FILE="${SESSION_LOG_DIR}/${USER}_${SESSION_ID}.timing"
+
+# Ensure log directory exists
+mkdir -p "${SESSION_LOG_DIR}"
+chmod 750 "${SESSION_LOG_DIR}"
+
+# Record session info
+cat > "${LOG_FILE}.info" << EOF
+User: ${USER}
+Session ID: ${SESSION_ID}
+Start Time: $(date -Iseconds)
+TTY: $(tty)
+SSH Client: ${SSH_CLIENT:-local}
+SSH Connection: ${SSH_CONNECTION:-local}
+EOF
+
+# Start recording
+exec script -q -f -t 2>"${TIMING_FILE}" "${LOG_FILE}"

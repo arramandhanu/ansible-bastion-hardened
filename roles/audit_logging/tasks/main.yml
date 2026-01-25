@@ -1,0 +1,52 @@
+---
+# =============================================================================
+# Audit Logging Role - Main Tasks
+# =============================================================================
+
+- name: "audit | Display role information"
+  ansible.builtin.debug:
+    msg: |
+      ┌─────────────────────────────────────────────────────────────┐
+      │ 📋 Audit Logging Role                                      │
+      ├─────────────────────────────────────────────────────────────┤
+      │ Auditd           : {{ 'Enabled' if audit_auditd.enabled else 'Disabled' }}
+      │ Session Recording: {{ 'Enabled' if audit_session_recording.enabled else 'Disabled' }}
+      │ Log Directory    : {{ audit_log_directory }}
+      └─────────────────────────────────────────────────────────────┘
+  tags:
+    - audit
+    - info
+
+- name: "audit | Create directory structure"
+  ansible.builtin.include_tasks: "directories.yml"
+  tags:
+    - audit
+    - directories
+
+- name: "audit | Configure auditd"
+  ansible.builtin.include_tasks: "auditd.yml"
+  when: audit_auditd.enabled | bool
+  tags:
+    - audit
+    - auditd
+
+- name: "audit | Configure session recording"
+  ansible.builtin.include_tasks: "session-recording.yml"
+  when: audit_session_recording.enabled | bool
+  tags:
+    - audit
+    - tlog
+    - recording
+
+- name: "audit | Configure command history"
+  ansible.builtin.include_tasks: "history.yml"
+  when: audit_history.enabled | bool
+  tags:
+    - audit
+    - history
+
+- name: "audit | Configure log rotation"
+  ansible.builtin.include_tasks: "logrotate.yml"
+  tags:
+    - audit
+    - logrotate

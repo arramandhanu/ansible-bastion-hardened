@@ -1,0 +1,61 @@
+---
+# =============================================================================
+# SSH Banner Role - Default Variables
+# =============================================================================
+
+# Enable/disable banner
+banner_enabled: "{{ ssh_banner.enabled | default(true) }}"
+
+# Organization name
+banner_organization: "{{ ssh_banner.organization | default('Your Organization') }}"
+
+# Banner style: minimal, standard, detailed
+banner_style: "{{ ssh_banner.style | default('detailed') }}"
+
+# Custom banner content (overrides style if set)
+banner_custom_content: "{{ ssh_banner.custom_content | default('') }}"
+
+# MOTD configuration
+banner_motd:
+  enabled: "{{ ssh_banner.motd.enabled | default(true) }}"
+  show_system_info: "{{ ssh_banner.motd.show_system_info | default(true) }}"
+  show_last_login: "{{ ssh_banner.motd.show_last_login | default(true) }}"
+  custom_message: "{{ ssh_banner.motd.custom_message | default('') }}"
+
+# Pre-defined banner styles
+banner_styles:
+  minimal: |
+    ╔══════════════════════════════════════════════════════════════════╗
+    ║  ⚠️  AUTHORIZED ACCESS ONLY - All sessions are recorded          ║
+    ╚══════════════════════════════════════════════════════════════════╝
+  
+  standard: |
+    ╔══════════════════════════════════════════════════════════════════╗
+    ║                    🔐 AUTHORIZED ACCESS ONLY 🔐                   ║
+    ╠══════════════════════════════════════════════════════════════════╣
+    ║  This system is the property of {{ banner_organization }}.
+    ║  Unauthorized access is strictly prohibited.
+    ║  All activities are monitored and recorded.
+    ╚══════════════════════════════════════════════════════════════════╝
+  
+  detailed: |
+    ╔══════════════════════════════════════════════════════════════════════════════╗
+    ║                                                                              ║
+    ║   █▀▀▄ █▀▀█ █▀▀ ▀▀█▀▀ ░▀░ █▀▀█ █▀▀▄   █  █ █▀▀█ █▀▀ ▀▀█▀▀                    ║
+    ║   █▀▀▄ █▄▄█ ▀▀█ ░░█░░ ▀█▀ █░░█ █░░█   █▀▀█ █░░█ ▀▀█ ░░█░░                    ║
+    ║   ▀▀▀░ ▀░░▀ ▀▀▀ ░░▀░░ ▀▀▀ ▀▀▀▀ ▀░░▀   ▀░░▀ ▀▀▀▀ ▀▀▀ ░░▀░░                    ║
+    ║                                                                              ║
+    ╠══════════════════════════════════════════════════════════════════════════════╣
+    ║                                                                              ║
+    ║   ⚠️  AUTHORIZED ACCESS ONLY                                                 ║
+    ║                                                                              ║
+    ║   This system is the property of {{ banner_organization }}.
+    ║   Unauthorized access to this system is strictly prohibited.                 ║
+    ║   All activities on this system are monitored and recorded.                  ║
+    ║                                                                              ║
+    ║   By continuing, you acknowledge that:                                       ║
+    ║   • You have explicit authorization to access this system                    ║
+    ║   • Your session will be recorded for security and audit purposes            ║
+    ║   • Violations will be reported to appropriate authorities                   ║
+    ║                                                                              ║
+    ╚══════════════════════════════════════════════════════════════════════════════╝

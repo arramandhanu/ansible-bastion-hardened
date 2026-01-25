@@ -1,0 +1,30 @@
+---
+# =============================================================================
+# Audit Logging Role - Directory Setup
+# =============================================================================
+
+- name: "directories | Create main audit log directory"
+  ansible.builtin.file:
+    path: "{{ audit_log_directory }}"
+    state: directory
+    mode: "0750"
+    owner: root
+    group: root
+
+- name: "directories | Create session recording directory"
+  ansible.builtin.file:
+    path: "{{ audit_session_recording.log_path }}"
+    state: directory
+    mode: "0750"
+    owner: root
+    group: root
+  when: audit_session_recording.enabled | bool
+
+- name: "directories | Create archive directory"
+  ansible.builtin.file:
+    path: "{{ audit_retention.archive_path }}"
+    state: directory
+    mode: "0750"
+    owner: root
+    group: root
+  when: audit_retention.enabled | bool

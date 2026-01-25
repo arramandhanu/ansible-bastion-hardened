@@ -1,0 +1,9 @@
+# =============================================================================
+# Sudoers Configuration for Group: {{ item.key }}
+# =============================================================================
+# Managed by Ansible - Do not edit manually
+# Description: {{ item.value.description }}
+# =============================================================================
+
+# Group {{ item.key }} sudo access
+%{{ item.key }} {{ item.value.sudo_access }}

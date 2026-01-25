@@ -1,0 +1,89 @@
+---
+# =============================================================================
+# Create User Playbook
+# =============================================================================
+# Creates a single user from a template file.
+#
+# Usage:
+#   ansible-playbook -i inventory/hosts.yml playbooks/create-user.yml \
+#     -e "user_file=templates/users/user-johndoe.yml"
+# =============================================================================
+
+- name: "Create Bastion Host User"
+  hosts: bastion_hosts
+  become: true
+  gather_facts: true
+  
+  vars_files:
+    - "{{ playbook_dir }}/../{{ user_file }}"
+
+  tasks:
+    - name: "Validate user template"
+      ansible.builtin.assert:
+        that:
+          - username is defined
+          - groups is defined
+          - groups | length > 0
+        fail_msg: "User template must define 'username' and at least one 'group'"
+        success_msg: "User template validated: {{ username }}"
+
+    - name: "Create user account"
+      ansible.builtin.user:
+        name: "{{ username }}"
+        comment: "{{ full_name | default(comment | default(username)) }}"
+        shell: "{{ shell | default('/bin/bash') }}"
+        groups: "{{ groups }}"
+        append: true
+        create_home: true
+        state: "{{ state | default('present') }}"
+        expires: "{{ expiry_date | default(omit) }}"
+
+    - name: "Set up SSH directory"
+      ansible.builtin.file:
+        path: "/home/{{ username }}/.ssh"
+        state: directory
+        owner: "{{ username }}"
+        group: "{{ username }}"
+        mode: "0700"
+      when: state | default('present') == 'present'
+
+    - name: "Deploy SSH authorized keys"
+      ansible.posix.authorized_key:
+        user: "{{ username }}"
+        key: "{{ item }}"
+        state: present
+      loop: "{{ ssh_public_keys | default([]) }}"
+      when:
+        - state | default('present') == 'present'
+        - ssh_public_keys is defined
+
+    - name: "Set environment variables"
+      ansible.builtin.lineinfile:
+        path: "/home/{{ username }}/.bashrc"
+        line: "export {{ item.key }}={{ item.value }}"
+        create: true
+        mode: "0644"
+        owner: "{{ username }}"
+        group: "{{ username }}"
+      loop: "{{ environment | default({}) | dict2items }}"
+      when: state | default('present') == 'present'
+
+    - name: "Log user creation"
+      ansible.builtin.lineinfile:
+        path: /var/log/bastion/users.log
+        line: "{{ ansible_date_time.iso8601 }} | {{ 'CREATED' if state | default('present') == 'present' else 'DELETED' }} | {{ username }} | {{ full_name | default('') }} | ansible"
+        create: true
+        mode: "0640"
+
+    - name: "Display result"
+      ansible.builtin.debug:
+        msg: |
+          ═══════════════════════════════════════════════════════════════
+          User {{ state | default('created') | upper }}: {{ username }}
+          ═══════════════════════════════════════════════════════════════
+          Full Name : {{ full_name | default('N/A') }}
+          Email     : {{ email | default('N/A') }}
+          Groups    : {{ groups | join(', ') }}
+          Shell     : {{ shell | default('/bin/bash') }}
+          SSH Keys  : {{ ssh_public_keys | default([]) | length }} configured
+          ═══════════════════════════════════════════════════════════════

@@ -1,0 +1,136 @@
+---
+# =============================================================================
+# Audit Logging Role - Default Variables
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# General Audit Settings
+# -----------------------------------------------------------------------------
+audit_enabled: "{{ audit_config.enabled | default(true) }}"
+audit_log_directory: "{{ audit_config.log_directory | default('/var/log/bastion') }}"
+
+# -----------------------------------------------------------------------------
+# Session Recording (tlog)
+# -----------------------------------------------------------------------------
+audit_session_recording:
+  enabled: "{{ audit_config.session_recording.enabled | default(true) }}"
+  # Record all users or specific list
+  users: "{{ audit_config.session_recording.users | default('all') }}"
+  groups: "{{ audit_config.session_recording.groups | default(['bastion-admins', 'bastion-users']) }}"
+  # Recording settings
+  log_path: "{{ audit_log_directory }}/sessions"
+  max_size_mb: 100
+  retention_days: 90
+
+# -----------------------------------------------------------------------------
+# Auditd Configuration
+# -----------------------------------------------------------------------------
+audit_auditd:
+  enabled: "{{ audit_config.auditd.enabled | default(true) }}"
+  # Log file settings
+  log_file: "/var/log/audit/audit.log"
+  log_format: "{{ audit_config.auditd.log_format | default('ENRICHED') }}"
+  max_log_file: "{{ audit_config.auditd.max_log_file | default(50) }}"
+  num_logs: "{{ audit_config.auditd.num_logs | default(5) }}"
+  max_log_file_action: "rotate"
+  # Space settings
+  space_left: 75
+  space_left_action: "syslog"
+  admin_space_left: 50
+  admin_space_left_action: "suspend"
+  disk_full_action: "suspend"
+  disk_error_action: "suspend"
+  # Buffer settings
+  buffer_size: 8192
+  flush: "incremental_async"
+  freq: 50
+
+# Audit rules
+audit_rules: "{{ audit_config.auditd.audit_rules | default([]) }}"
+
+# Default comprehensive audit rules
+audit_default_rules:
+  # Identity and access tracking
+  - "-w /etc/passwd -p wa -k identity"
+  - "-w /etc/group -p wa -k identity"
+  - "-w /etc/shadow -p wa -k identity"
+  - "-w /etc/gshadow -p wa -k identity"
+  - "-w /etc/security/opasswd -p wa -k identity"
+  
+  # Sudo and privilege escalation
+  - "-w /etc/sudoers -p wa -k sudoers"
+  - "-w /etc/sudoers.d/ -p wa -k sudoers"
+  - "-w /var/log/sudo.log -p wa -k sudo_log"
+  
+  # SSH configuration
+  - "-w /etc/ssh/sshd_config -p wa -k sshd_config"
+  - "-w /etc/ssh/sshd_config.d/ -p wa -k sshd_config"
+  
+  # Login and session tracking
+  - "-w /var/log/lastlog -p wa -k logins"
+  - "-w /var/run/utmp -p wa -k session"
+  - "-w /var/log/wtmp -p wa -k logins"
+  - "-w /var/log/btmp -p wa -k logins"
+  - "-w /var/log/faillog -p wa -k logins"
+  
+  # Command execution
+  - "-a always,exit -F arch=b64 -S execve -k commands"
+  - "-a always,exit -F arch=b32 -S execve -k commands"
+  
+  # System time changes
+  - "-a always,exit -F arch=b64 -S adjtimex -S settimeofday -k time-change"
+  - "-a always,exit -F arch=b64 -S clock_settime -k time-change"
+  - "-w /etc/localtime -p wa -k time-change"
+  
+  # Network configuration
+  - "-w /etc/hosts -p wa -k network_config"
+  - "-w /etc/network/ -p wa -k network_config"
+  - "-w /etc/sysconfig/network -p wa -k network_config"
+  
+  # Cron and scheduled tasks
+  - "-w /etc/cron.allow -p wa -k cron"
+  - "-w /etc/cron.deny -p wa -k cron"
+  - "-w /etc/cron.d/ -p wa -k cron"
+  - "-w /etc/crontab -p wa -k cron"
+  - "-w /var/spool/cron/ -p wa -k cron"
+  
+  # Kernel modules
+  - "-w /sbin/insmod -p x -k modules"
+  - "-w /sbin/rmmod -p x -k modules"
+  - "-w /sbin/modprobe -p x -k modules"
+  - "-a always,exit -F arch=b64 -S init_module -S delete_module -k modules"
+
+# -----------------------------------------------------------------------------
+# Command History Logging
+# -----------------------------------------------------------------------------
+audit_history:
+  enabled: true
+  # Extended history format
+  format: "%Y-%m-%d %H:%M:%S"
+  file_size: 10000
+  # Log to syslog as well
+  syslog_enabled: true
+
+# -----------------------------------------------------------------------------
+# Log Rotation
+# -----------------------------------------------------------------------------
+audit_logrotate:
+  enabled: true
+  rotate: 7
+  daily: true
+  compress: true
+  delaycompress: true
+  missingok: true
+  notifempty: true
+  create_mode: "0640"
+  create_owner: "root"
+  create_group: "adm"
+
+# -----------------------------------------------------------------------------
+# Log Retention
+# -----------------------------------------------------------------------------
+audit_retention:
+  enabled: true
+  days: "{{ audit_config.retention.days | default(90) }}"
+  compress: "{{ audit_config.retention.compress | default(true) }}"
+  archive_path: "{{ audit_config.retention.archive_to | default('/var/log/bastion/archive') }}"

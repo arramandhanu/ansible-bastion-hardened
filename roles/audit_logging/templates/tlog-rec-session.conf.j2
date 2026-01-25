@@ -1,0 +1,21 @@
+# =============================================================================
+# tlog Session Recording Configuration
+# =============================================================================
+# Managed by Ansible - Do not edit manually
+# =============================================================================
+
+[tlog-rec-session]
+shell = /bin/bash
+notice = "\n*** This session is being recorded ***\n"
+latency = 10
+payload = 2048
+log_input = off
+log_output = on
+log_window = off
+
+[journal]
+priority = info
+augment = on
+
+[file]
+path = {{ audit_session_recording.log_path }}/tlog.log

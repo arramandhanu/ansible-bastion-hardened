@@ -1,0 +1,35 @@
+# =============================================================================
+# Bastion Session Recording Profile
+# =============================================================================
+# Managed by Ansible - Do not edit manually
+# =============================================================================
+
+# Only enable for interactive sessions
+if [[ $- == *i* ]] && [[ -n "$SSH_CONNECTION" ]]; then
+    # Check if user should be recorded
+    RECORD_GROUPS=({% for group in audit_session_recording.groups %}"{{ group }}" {% endfor %})
+    SHOULD_RECORD=false
+    
+    {% if audit_session_recording.users == 'all' %}
+    SHOULD_RECORD=true
+    {% else %}
+    # Check if user is in recording groups
+    for group in "${RECORD_GROUPS[@]}"; do
+        if groups | grep -qw "$group"; then
+            SHOULD_RECORD=true
+            break
+        fi
+    done
+    {% endif %}
+    
+    # Start recording if applicable
+    if [[ "$SHOULD_RECORD" == "true" ]] && [[ -z "$SESSION_RECORDED" ]]; then
+        export SESSION_RECORDED=1
+        # Use tlog if available, otherwise use script
+        if command -v tlog-rec-session &> /dev/null; then
+            exec tlog-rec-session
+        elif [[ -x /usr/local/bin/session-record.sh ]]; then
+            exec /usr/local/bin/session-record.sh
+        fi
+    fi
+fi

@@ -1,0 +1,63 @@
+#!/bin/bash
+# =============================================================================
+# Bastion Host Dynamic MOTD
+# =============================================================================
+# Managed by Ansible - Do not edit manually
+# =============================================================================
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+NC='\033[0m' # No Color
+BOLD='\033[1m'
+
+# System information
+HOSTNAME=$(hostname)
+KERNEL=$(uname -r)
+UPTIME=$(uptime -p | sed 's/up //')
+LOAD=$(cat /proc/loadavg | awk '{print $1, $2, $3}')
+MEMORY=$(free -h | awk '/^Mem:/ {printf "%s / %s (%.1f%%)", $3, $2, $3/$2*100}')
+DISK=$(df -h / | awk 'NR==2 {printf "%s / %s (%s)", $3, $2, $5}')
+IP=$(hostname -I | awk '{print $1}')
+USERS=$(who | wc -l)
+LAST_LOGIN=$(lastlog -u $USER 2>/dev/null | tail -1 | awk '{print $4, $5, $6, $7}')
+
+# Display banner
+echo ""
+echo -e "${CYAN}╔══════════════════════════════════════════════════════════════════════════════╗${NC}"
+echo -e "${CYAN}║${NC}                                                                              ${CYAN}║${NC}"
+echo -e "${CYAN}║${NC}   ${BOLD}Welcome to Bastion Host${NC}                                                    ${CYAN}║${NC}"
+echo -e "${CYAN}║${NC}                                                                              ${CYAN}║${NC}"
+echo -e "${CYAN}╠══════════════════════════════════════════════════════════════════════════════╣${NC}"
+{% if banner_motd.show_system_info %}
+echo -e "${CYAN}║${NC}   ${BLUE}📍 Hostname${NC}    : ${BOLD}$HOSTNAME${NC}"
+echo -e "${CYAN}║${NC}   ${BLUE}🌐 IP Address${NC}  : $IP"
+echo -e "${CYAN}║${NC}   ${BLUE}🐧 Kernel${NC}      : $KERNEL"
+echo -e "${CYAN}║${NC}   ${BLUE}⏱️  Uptime${NC}      : $UPTIME"
+echo -e "${CYAN}║${NC}   ${BLUE}📊 Load${NC}        : $LOAD"
+echo -e "${CYAN}║${NC}   ${BLUE}💾 Memory${NC}      : $MEMORY"
+echo -e "${CYAN}║${NC}   ${BLUE}💿 Disk Usage${NC}  : $DISK"
+echo -e "${CYAN}║${NC}   ${BLUE}👥 Active Users${NC}: $USERS"
+{% endif %}
+{% if banner_motd.show_last_login %}
+echo -e "${CYAN}║${NC}   ${BLUE}🕐 Last Login${NC}  : $LAST_LOGIN"
+{% endif %}
+echo -e "${CYAN}╠══════════════════════════════════════════════════════════════════════════════╣${NC}"
+echo -e "${CYAN}║${NC}   ${GREEN}📚 Quick Commands:${NC}                                                        ${CYAN}║${NC}"
+echo -e "${CYAN}║${NC}      • ${BOLD}bastion-cli status${NC}  - System status                                   ${CYAN}║${NC}"
+echo -e "${CYAN}║${NC}      • ${BOLD}bastion-cli audit${NC}   - View audit logs                                 ${CYAN}║${NC}"
+echo -e "${CYAN}║${NC}      • ${BOLD}bastion-cli help${NC}    - Full command reference                          ${CYAN}║${NC}"
+echo -e "${CYAN}╠══════════════════════════════════════════════════════════════════════════════╣${NC}"
+echo -e "${CYAN}║${NC}   ${YELLOW}🔐 Security Reminder:${NC}                                                     ${CYAN}║${NC}"
+echo -e "${CYAN}║${NC}      • Your session is being ${RED}recorded${NC}                                        ${CYAN}║${NC}"
+echo -e "${CYAN}║${NC}      • Use 'sudo' with caution                                               ${CYAN}║${NC}"
+echo -e "${CYAN}║${NC}      • Report any suspicious activity                                        ${CYAN}║${NC}"
+echo -e "${CYAN}╚══════════════════════════════════════════════════════════════════════════════╝${NC}"
+echo ""
+
+{% if banner_motd.custom_message %}
+{{ banner_motd.custom_message }}
+{% endif %}

@@ -1,0 +1,68 @@
+---
+# =============================================================================
+# DevOps Tools Role - Main Tasks
+# =============================================================================
+
+- name: "tools | Display role information"
+  ansible.builtin.debug:
+    msg: |
+      ┌─────────────────────────────────────────────────────────────┐
+      │ 🛠️  DevOps Tools Role                                       │
+      ├─────────────────────────────────────────────────────────────┤
+      │ Installing tools for:                                      │
+      │ • Kubernetes  : kubectl, helm, k9s, kubectx, stern         │
+      │ • Cloud CLIs  : AWS, GCP, Azure, Alibaba                   │
+      │ • IaC         : Terraform, Packer, Ansible                 │
+      │ • Containers  : Docker CLI, Podman                         │
+      │ • Utilities   : jq, yq, vim, tmux, fzf                     │
+      └─────────────────────────────────────────────────────────────┘
+  tags:
+    - tools
+    - info
+
+- name: "tools | Create temporary directory"
+  ansible.builtin.file:
+    path: "{{ tools_temp_dir }}"
+    state: directory
+    mode: "0755"
+  tags:
+    - tools
+    - setup
+
+- name: "tools | Install system packages"
+  ansible.builtin.include_tasks: "packages.yml"
+  tags:
+    - tools
+    - packages
+
+- name: "tools | Install Kubernetes tools"
+  ansible.builtin.include_tasks: "kubernetes.yml"
+  tags:
+    - tools
+    - kubernetes
+
+- name: "tools | Install cloud CLIs"
+  ansible.builtin.include_tasks: "cloud.yml"
+  tags:
+    - tools
+    - cloud
+
+- name: "tools | Install IaC tools"
+  ansible.builtin.include_tasks: "iac.yml"
+  tags:
+    - tools
+    - iac
+
+- name: "tools | Configure shell environment"
+  ansible.builtin.include_tasks: "shell.yml"
+  tags:
+    - tools
+    - shell
+
+- name: "tools | Cleanup temporary directory"
+  ansible.builtin.file:
+    path: "{{ tools_temp_dir }}"
+    state: absent
+  tags:
+    - tools
+    - cleanup

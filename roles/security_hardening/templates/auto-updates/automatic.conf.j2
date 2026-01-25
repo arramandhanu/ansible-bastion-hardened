@@ -1,0 +1,30 @@
+# DNF Automatic Configuration
+# Managed by Ansible - Do not edit manually
+
+[commands]
+{% if security_auto_updates.security_only %}
+upgrade_type = security
+{% else %}
+upgrade_type = default
+{% endif %}
+
+random_sleep = {{ security_auto_updates.random_sleep }}
+download_updates = yes
+apply_updates = yes
+
+[emitters]
+emit_via = stdio
+
+[email]
+email_from = root@localhost
+email_to = root
+email_host = localhost
+
+[command]
+
+[command_email]
+email_from = root@localhost
+email_to = root
+
+[base]
+debuglevel = 1

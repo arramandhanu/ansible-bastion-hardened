@@ -1,0 +1,24 @@
+---
+# =============================================================================
+# DevOps Tools Role - Shell Configuration
+# =============================================================================
+
+- name: "shell | Deploy shell environment configuration"
+  ansible.builtin.template:
+    src: bastion-tools.sh.j2
+    dest: /etc/profile.d/bastion-tools.sh
+    mode: "0644"
+
+- name: "shell | Deploy kubectl completion"
+  ansible.builtin.shell: |
+    kubectl completion bash > /etc/bash_completion.d/kubectl
+  when: tools_kubernetes.kubectl.enabled | bool
+  changed_when: true
+  failed_when: false
+
+- name: "shell | Deploy helm completion"
+  ansible.builtin.shell: |
+    helm completion bash > /etc/bash_completion.d/helm
+  when: tools_kubernetes.helm.enabled | bool
+  changed_when: true
+  failed_when: false

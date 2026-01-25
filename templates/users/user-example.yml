@@ -1,0 +1,64 @@
+---
+# =============================================================================
+# User Template Example
+# =============================================================================
+# This is an example user template for bastion host provisioning.
+# Copy this file and modify the values to create new users.
+#
+# Usage:
+#   1. Copy this template: cp user-example.yml user-johndoe.yml
+#   2. Edit the new file with user details
+#   3. Run: ansible-playbook -i inventory/hosts.yml playbooks/create-user.yml \
+#           -e "user_file=templates/users/user-johndoe.yml"
+# =============================================================================
+
+# Required: Unique username (lowercase, no spaces)
+username: johndoe
+
+# Optional: Full name for the user
+full_name: "John Doe"
+
+# Optional: Email address
+email: johndoe@company.com
+
+# Optional: Description or comment
+comment: "DevOps Engineer - Team Alpha"
+
+# Required: Group memberships
+# Available groups:
+#   - bastion-admins    : Full sudo access (passwordless)
+#   - bastion-users     : Limited sudo access
+#   - bastion-auditors  : Read-only access
+#   - bastion-services  : Service accounts for automation
+groups:
+  - bastion-admins
+  - docker
+
+# Required: SSH public keys for authentication
+# Add multiple keys for different devices
+ssh_public_keys:
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG... johndoe@laptop"
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH... johndoe@desktop"
+
+# Optional: Shell to use (defaults to /bin/bash)
+shell: /bin/bash
+
+# Optional: User state - 'present' or 'absent'
+state: present
+
+# Optional: Account expiry date (format: YYYY-MM-DD)
+# Leave empty or remove for no expiry
+expiry_date: null
+
+# Optional: Additional sudo rules for this user
+# Leave empty to use group defaults
+custom_sudo_rules: []
+
+# Optional: Environment variables to set for this user
+environment:
+  EDITOR: vim
+  KUBECONFIG: /home/johndoe/.kube/config
+
+# Optional: Additional authorized commands (for limited sudo)
+# Only used if user is in bastion-users group
+authorized_commands: []

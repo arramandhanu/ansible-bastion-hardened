@@ -1,0 +1,27 @@
+---
+# =============================================================================
+# Common Role - Prerequisites Tasks
+# =============================================================================
+
+- name: "prerequisites | Ensure required directories exist"
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    mode: "{{ item.mode | default('0755') }}"
+    owner: "{{ item.owner | default('root') }}"
+    group: "{{ item.group | default('root') }}"
+  loop: "{{ common_directories }}"
+  when: common_directories is defined
+
+- name: "prerequisites | Set system hostname"
+  ansible.builtin.hostname:
+    name: "{{ common_hostname }}"
+  when: common_set_hostname | bool
+
+- name: "prerequisites | Update /etc/hosts with hostname"
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: "^127\\.0\\.1\\.1"
+    line: "127.0.1.1 {{ common_hostname }}{% if common_domain %}.{{ common_domain }}{% endif %} {{ common_hostname }}"
+    state: present
+  when: common_set_hostname | bool

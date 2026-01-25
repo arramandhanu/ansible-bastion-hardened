@@ -1,0 +1,38 @@
+# =============================================================================
+# Logrotate Configuration for Bastion Logs
+# =============================================================================
+# Managed by Ansible - Do not edit manually
+# =============================================================================
+
+{{ audit_log_directory }}/*.log {
+{% if audit_logrotate.daily %}
+    daily
+{% else %}
+    weekly
+{% endif %}
+    rotate {{ audit_logrotate.rotate }}
+    missingok
+    notifempty
+{% if audit_logrotate.compress %}
+    compress
+{% endif %}
+{% if audit_logrotate.delaycompress %}
+    delaycompress
+{% endif %}
+    create {{ audit_logrotate.create_mode }} {{ audit_logrotate.create_owner }} {{ audit_logrotate.create_group }}
+    sharedscripts
+    postrotate
+        # Archive old logs
+        find {{ audit_log_directory }}/*.gz -mtime +7 -exec mv {} {{ audit_retention.archive_path }}/ \; 2>/dev/null || true
+    endscript
+}
+
+{{ audit_session_recording.log_path }}/*.log {
+    daily
+    rotate 14
+    missingok
+    notifempty
+    compress
+    delaycompress
+    create 0640 root root
+}

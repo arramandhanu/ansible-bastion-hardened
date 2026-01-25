@@ -1,0 +1,43 @@
+---
+# =============================================================================
+# SSH Banner Role - Metadata
+# =============================================================================
+# Manages SSH pre-login banner and post-login MOTD for bastion hosts.
+#
+# CAPABILITIES:
+#   - Pre-login SSH banner (legal warnings)
+#   - Post-login MOTD with system information
+#   - Dynamic content generation
+#   - Custom branding support
+#
+# DEPENDENCIES:
+#   - common role
+# =============================================================================
+
+dependencies:
+  - role: common
+
+galaxy_info:
+  author: "DevOps Team"
+  description: "SSH banner and MOTD configuration for bastion hosts"
+  license: "MIT"
+  min_ansible_version: "2.12"
+  platforms:
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+    - name: Debian
+      versions:
+        - bullseye
+        - bookworm
+  galaxy_tags:
+    - ssh
+    - banner
+    - motd
+    - security
+    - bastion

@@ -1,0 +1,32 @@
+---
+# =============================================================================
+# SSH Banner Role - Main Tasks
+# =============================================================================
+
+- name: "banner | Display role information"
+  ansible.builtin.debug:
+    msg: |
+      ┌─────────────────────────────────────────────────────────────┐
+      │ 📜 SSH Banner Role                                         │
+      ├─────────────────────────────────────────────────────────────┤
+      │ Banner enabled : {{ 'Yes' if banner_enabled else 'No' }}
+      │ Banner style   : {{ banner_style }}
+      │ MOTD enabled   : {{ 'Yes' if banner_motd.enabled else 'No' }}
+      └─────────────────────────────────────────────────────────────┘
+  tags:
+    - banner
+    - info
+
+- name: "banner | Deploy SSH banner"
+  ansible.builtin.include_tasks: "ssh-banner.yml"
+  when: banner_enabled | bool
+  tags:
+    - banner
+    - ssh
+
+- name: "banner | Configure MOTD"
+  ansible.builtin.include_tasks: "motd.yml"
+  when: banner_motd.enabled | bool
+  tags:
+    - banner
+    - motd

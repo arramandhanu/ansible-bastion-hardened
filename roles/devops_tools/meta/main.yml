@@ -1,0 +1,44 @@
+---
+# =============================================================================
+# DevOps Tools Role - Metadata
+# =============================================================================
+# Installs essential DevOps, Platform Engineering, and SRE tools on bastion hosts.
+#
+# CAPABILITIES:
+#   - Kubernetes tools (kubectl, helm, k9s, kubectx)
+#   - Cloud CLIs (AWS, GCP, Azure, Alibaba)
+#   - Infrastructure as Code (Terraform, Packer, Ansible)
+#   - Container tools (Docker CLI, Podman, crictl)
+#   - Utility tools (jq, yq, fzf, ripgrep)
+#
+# DEPENDENCIES:
+#   - common role
+# =============================================================================
+
+dependencies:
+  - role: common
+
+galaxy_info:
+  author: "DevOps Team"
+  description: "DevOps and SRE tools installation for bastion hosts"
+  license: "MIT"
+  min_ansible_version: "2.12"
+  platforms:
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+    - name: Debian
+      versions:
+        - bullseye
+        - bookworm
+  galaxy_tags:
+    - devops
+    - kubernetes
+    - cloud
+    - cli
+    - tools

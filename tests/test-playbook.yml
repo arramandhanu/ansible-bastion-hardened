@@ -1,0 +1,74 @@
+---
+# =============================================================================
+# Test Playbook - Syntax and Configuration Validation
+# =============================================================================
+# Run this playbook to validate the configuration before deployment.
+#
+# Usage:
+#   ansible-playbook playbooks/test-playbook.yml --check
+# =============================================================================
+
+- name: "Validate Bastion Host Configuration"
+  hosts: localhost
+  gather_facts: false
+  connection: local
+  
+  vars_files:
+    - "../inventory/group_vars/all.yml"
+
+  tasks:
+    - name: "Test | Validate SSH configuration"
+      ansible.builtin.assert:
+        that:
+          - ssh_config is defined
+          - ssh_config.port is defined
+          - ssh_config.port | int > 0
+          - ssh_config.port | int < 65536
+        fail_msg: "SSH configuration is invalid"
+        success_msg: "SSH configuration validated"
+
+    - name: "Test | Validate security configuration"
+      ansible.builtin.assert:
+        that:
+          - security_config is defined
+          - security_config.fail2ban is defined
+          - security_config.firewall is defined
+        fail_msg: "Security configuration is invalid"
+        success_msg: "Security configuration validated"
+
+    - name: "Test | Validate audit configuration"
+      ansible.builtin.assert:
+        that:
+          - audit_config is defined
+          - audit_config.log_directory is defined
+        fail_msg: "Audit configuration is invalid"
+        success_msg: "Audit configuration validated"
+
+    - name: "Test | Validate user groups configuration"
+      ansible.builtin.assert:
+        that:
+          - user_groups is defined
+          - user_groups | length > 0
+        fail_msg: "User groups configuration is invalid"
+        success_msg: "User groups configuration validated"
+
+    - name: "Test | Validate DevOps tools configuration"
+      ansible.builtin.assert:
+        that:
+          - devops_tools is defined
+          - devops_tools.kubernetes is defined
+          - devops_tools.cloud is defined
+        fail_msg: "DevOps tools configuration is invalid"
+        success_msg: "DevOps tools configuration validated"
+
+    - name: "Test | Display validation summary"
+      ansible.builtin.debug:
+        msg: |
+          ═══════════════════════════════════════════════════════════════
+          ✅ All configuration validated successfully!
+          ═══════════════════════════════════════════════════════════════
+          
+          You can now run the deployment:
+            ansible-playbook -i inventory/hosts.yml playbooks/site.yml
+          
+          ═══════════════════════════════════════════════════════════════

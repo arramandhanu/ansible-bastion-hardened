@@ -1,0 +1,68 @@
+---
+# =============================================================================
+# DevOps Tools Role - System Packages
+# =============================================================================
+
+# Packages available via system package manager
+- name: "packages | Define package list (Debian)"
+  ansible.builtin.set_fact:
+    system_packages_debian:
+      - "{{ 'git' if tools_vcs.git.enabled else omit }}"
+      - "{{ 'git-lfs' if tools_vcs.git_lfs.enabled else omit }}"
+      - "{{ 'vim' if tools_utilities.vim.enabled else omit }}"
+      - "{{ 'neovim' if tools_utilities.neovim.enabled else omit }}"
+      - "{{ 'tmux' if tools_utilities.tmux.enabled else omit }}"
+      - "{{ 'jq' if tools_utilities.jq.enabled else omit }}"
+      - "{{ 'fzf' if tools_utilities.fzf.enabled else omit }}"
+      - "{{ 'ripgrep' if tools_utilities.ripgrep.enabled else omit }}"
+      - "{{ 'htop' if tools_monitoring.htop.enabled else omit }}"
+      - "{{ 'iotop' if tools_monitoring.iotop.enabled else omit }}"
+      - "{{ 'ncdu' if tools_monitoring.ncdu.enabled else omit }}"
+      - "{{ 'dstat' if tools_monitoring.dstat.enabled else omit }}"
+      - "{{ 'curl' if tools_networking.curl.enabled else omit }}"
+      - "{{ 'wget' if tools_networking.wget.enabled else omit }}"
+      - "{{ 'netcat-openbsd' if tools_networking.netcat.enabled else omit }}"
+      - "{{ 'tcpdump' if tools_networking.tcpdump.enabled else omit }}"
+      - "{{ 'nmap' if tools_networking.nmap.enabled else omit }}"
+      - "{{ 'traceroute' if tools_networking.traceroute.enabled else omit }}"
+      - "{{ 'mtr-tiny' if tools_networking.mtr.enabled else omit }}"
+      - "{{ 'podman' if tools_containers.podman.enabled else omit }}"
+  when: ansible_os_family == 'Debian'
+
+- name: "packages | Define package list (RedHat)"
+  ansible.builtin.set_fact:
+    system_packages_redhat:
+      - "{{ 'git' if tools_vcs.git.enabled else omit }}"
+      - "{{ 'git-lfs' if tools_vcs.git_lfs.enabled else omit }}"
+      - "{{ 'vim-enhanced' if tools_utilities.vim.enabled else omit }}"
+      - "{{ 'neovim' if tools_utilities.neovim.enabled else omit }}"
+      - "{{ 'tmux' if tools_utilities.tmux.enabled else omit }}"
+      - "{{ 'jq' if tools_utilities.jq.enabled else omit }}"
+      - "{{ 'fzf' if tools_utilities.fzf.enabled else omit }}"
+      - "{{ 'ripgrep' if tools_utilities.ripgrep.enabled else omit }}"
+      - "{{ 'htop' if tools_monitoring.htop.enabled else omit }}"
+      - "{{ 'iotop' if tools_monitoring.iotop.enabled else omit }}"
+      - "{{ 'ncdu' if tools_monitoring.ncdu.enabled else omit }}"
+      - "{{ 'sysstat' if tools_monitoring.dstat.enabled else omit }}"
+      - "{{ 'curl' if tools_networking.curl.enabled else omit }}"
+      - "{{ 'wget' if tools_networking.wget.enabled else omit }}"
+      - "{{ 'nmap-ncat' if tools_networking.netcat.enabled else omit }}"
+      - "{{ 'tcpdump' if tools_networking.tcpdump.enabled else omit }}"
+      - "{{ 'nmap' if tools_networking.nmap.enabled else omit }}"
+      - "{{ 'traceroute' if tools_networking.traceroute.enabled else omit }}"
+      - "{{ 'mtr' if tools_networking.mtr.enabled else omit }}"
+      - "{{ 'podman' if tools_containers.podman.enabled else omit }}"
+  when: ansible_os_family == 'RedHat'
+
+- name: "packages | Install system packages (Debian)"
+  ansible.builtin.apt:
+    name: "{{ system_packages_debian | select | list }}"
+    state: present
+    update_cache: true
+  when: ansible_os_family == 'Debian'
+
+- name: "packages | Install system packages (RedHat)"
+  ansible.builtin.dnf:
+    name: "{{ system_packages_redhat | select | list }}"
+    state: present
+  when: ansible_os_family == 'RedHat'

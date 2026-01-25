@@ -1,0 +1,59 @@
+---
+# =============================================================================
+# User Management Role - User Provisioning
+# =============================================================================
+
+- name: "provision | Create user accounts"
+  ansible.builtin.user:
+    name: "{{ item.username }}"
+    comment: "{{ item.full_name | default(item.comment | default(item.username)) }}"
+    shell: "{{ item.shell | default(users_default_shell) }}"
+    home: "{{ users_home_base }}/{{ item.username }}"
+    create_home: true
+    groups: "{{ item.groups | default([]) }}"
+    append: true
+    state: "{{ item.state | default('present') }}"
+    expires: "{{ item.expiry_date | default(omit) }}"
+  loop: "{{ users_list }}"
+
+- name: "provision | Set up SSH directories"
+  ansible.builtin.file:
+    path: "{{ users_home_base }}/{{ item.username }}/.ssh"
+    state: directory
+    owner: "{{ item.username }}"
+    group: "{{ item.username }}"
+    mode: "0700"
+  loop: "{{ users_list }}"
+  when: item.state | default('present') == 'present'
+
+- name: "provision | Deploy SSH authorized keys"
+  ansible.posix.authorized_key:
+    user: "{{ item.username }}"
+    key: "{{ item.ssh_public_keys | join('\n') }}"
+    state: present
+    exclusive: true
+  loop: "{{ users_list }}"
+  when:
+    - item.state | default('present') == 'present'
+    - item.ssh_public_keys is defined
+    - item.ssh_public_keys | length > 0
+
+- name: "provision | Configure password aging"
+  ansible.builtin.command: >
+    chage
+    -m {{ users_password_policy.min_days }}
+    -M {{ users_password_policy.max_days }}
+    -W {{ users_password_policy.warn_days }}
+    -I {{ users_password_policy.inactive_days }}
+    {{ item.username }}
+  loop: "{{ users_list }}"
+  when: item.state | default('present') == 'present'
+  changed_when: false
+
+- name: "provision | Log user creation"
+  ansible.builtin.lineinfile:
+    path: /var/log/bastion/users.log
+    line: "{{ ansible_date_time.iso8601 }} - User {{ item.state | default('created') }}: {{ item.username }} ({{ item.full_name | default('') }})"
+    create: true
+    mode: "0640"
+  loop: "{{ users_list }}"

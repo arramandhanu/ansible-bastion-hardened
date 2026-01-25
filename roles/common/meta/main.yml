@@ -1,0 +1,45 @@
+---
+# =============================================================================
+# Common Role - Base System Configuration
+# =============================================================================
+# This role provides foundational system configuration for bastion hosts.
+# It handles package management, system settings, and essential prerequisites.
+#
+# CAPABILITIES:
+#   - System package updates and essential package installation
+#   - Timezone and locale configuration
+#   - NTP synchronization setup
+#   - Hostname configuration
+#   - System tuning parameters
+#
+# VARIABLES:
+#   See defaults/main.yml for all configurable options
+#
+# DEPENDENCIES:
+#   None - this is the base role that other roles depend on
+# =============================================================================
+
+dependencies: []
+
+galaxy_info:
+  author: "DevOps Team"
+  description: "Base system configuration for bastion hosts"
+  license: "MIT"
+  min_ansible_version: "2.12"
+  platforms:
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+    - name: Debian
+      versions:
+        - bullseye
+        - bookworm
+  galaxy_tags:
+    - system
+    - configuration
+    - bastion

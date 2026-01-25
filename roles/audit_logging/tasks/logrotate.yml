@@ -1,0 +1,20 @@
+---
+# =============================================================================
+# Audit Logging Role - Log Rotation
+# =============================================================================
+
+- name: "logrotate | Deploy logrotate configuration for bastion logs"
+  ansible.builtin.template:
+    src: logrotate-bastion.j2
+    dest: /etc/logrotate.d/bastion
+    mode: "0644"
+  when: audit_logrotate.enabled | bool
+
+- name: "logrotate | Create archive cleanup cron job"
+  ansible.builtin.cron:
+    name: "Cleanup old bastion audit logs"
+    minute: "30"
+    hour: "3"
+    job: "find {{ audit_retention.archive_path }} -type f -mtime +{{ audit_retention.days }} -delete"
+    user: root
+  when: audit_retention.enabled | bool

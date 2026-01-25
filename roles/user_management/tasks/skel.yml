@@ -1,0 +1,25 @@
+---
+# =============================================================================
+# User Management Role - Skeleton Directory Configuration
+# =============================================================================
+
+- name: "skel | Configure bash profile additions"
+  ansible.builtin.blockinfile:
+    path: "{{ users_skel_dir }}/.bashrc"
+    block: "{{ users_skel_config.bashrc_additions }}"
+    marker: "# {mark} BASTION HOST CONFIGURATION"
+    create: true
+    mode: "0644"
+
+- name: "skel | Create SSH directory in skeleton"
+  ansible.builtin.file:
+    path: "{{ users_skel_dir }}/.ssh"
+    state: directory
+    mode: "0700"
+
+- name: "skel | Create empty authorized_keys in skeleton"
+  ansible.builtin.file:
+    path: "{{ users_skel_dir }}/.ssh/authorized_keys"
+    state: touch
+    mode: "0600"
+  changed_when: false

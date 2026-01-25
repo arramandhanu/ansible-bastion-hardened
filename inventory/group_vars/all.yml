@@ -1,0 +1,427 @@
+---
+# =============================================================================
+# Global Variables - Bastion Host Configuration
+# =============================================================================
+# This file contains all configurable variables for the bastion host setup.
+# Override these values in host_vars or environment-specific group_vars.
+#
+# SECURITY:
+#   - Sensitive values should be stored in ansible-vault encrypted files
+#   - Never commit unencrypted secrets to version control
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# General Settings
+# -----------------------------------------------------------------------------
+bastion_project_name: "bastion-host"
+bastion_environment: "{{ environment_name | default('development') }}"
+bastion_timezone: "UTC"
+bastion_locale: "en_US.UTF-8"
+
+# -----------------------------------------------------------------------------
+# SSH Configuration
+# -----------------------------------------------------------------------------
+ssh_config:
+  port: 22
+  permit_root_login: "no"
+  password_authentication: "no"
+  pubkey_authentication: "yes"
+  max_auth_tries: 3
+  max_sessions: 10
+  client_alive_interval: 300
+  client_alive_count_max: 2
+  x11_forwarding: "no"
+  allow_agent_forwarding: "yes"
+  allow_tcp_forwarding: "yes"
+  gateway_ports: "no"
+  permit_tunnel: "no"
+  # Allowed users/groups (empty means all)
+  allowed_users: []
+  allowed_groups:
+    - "bastion-admins"
+    - "bastion-users"
+  # Protocol and security
+  protocol: 2
+  log_level: "VERBOSE"
+  # Key exchange algorithms (ordered by preference)
+  kex_algorithms:
+    - "curve25519-sha256@libssh.org"
+    - "diffie-hellman-group-exchange-sha256"
+  # Cipher suites (ordered by preference)
+  ciphers:
+    - "chacha20-poly1305@openssh.com"
+    - "aes256-gcm@openssh.com"
+    - "aes128-gcm@openssh.com"
+  # MAC algorithms
+  macs:
+    - "hmac-sha2-512-etm@openssh.com"
+    - "hmac-sha2-256-etm@openssh.com"
+
+# -----------------------------------------------------------------------------
+# Security Hardening
+# -----------------------------------------------------------------------------
+security_config:
+  # Fail2ban settings
+  fail2ban:
+    enabled: true
+    maxretry: 5
+    findtime: 600
+    bantime: 3600
+    ignoreip:
+      - "127.0.0.1/8"
+      - "::1"
+  
+  # Firewall settings
+  firewall:
+    enabled: true
+    default_policy: "deny"
+    allowed_ports:
+      - { port: 22, proto: "tcp", comment: "SSH" }
+    # Additional allowed IPs for SSH (empty = all)
+    allowed_ssh_sources: []
+  
+  # File integrity monitoring
+  aide:
+    enabled: true
+    check_schedule: "0 5 * * *"  # Daily at 5 AM
+  
+  # Automatic security updates
+  auto_updates:
+    enabled: true
+    security_only: true
+    reboot_if_required: false
+
+# -----------------------------------------------------------------------------
+# Audit Logging Configuration
+# -----------------------------------------------------------------------------
+audit_config:
+  # Enable comprehensive audit logging
+  enabled: true
+  
+  # Audit log directory
+  log_directory: "/var/log/bastion"
+  
+  # Session recording with tlog
+  session_recording:
+    enabled: true
+    users: "all"  # or list of usernames
+    groups:
+      - "bastion-admins"
+      - "bastion-users"
+  
+  # Auditd rules
+  auditd:
+    enabled: true
+    log_format: "ENRICHED"
+    max_log_file: 50  # MB
+    num_logs: 5
+    # What to audit
+    audit_rules:
+      - "-w /etc/passwd -p wa -k identity"
+      - "-w /etc/group -p wa -k identity"
+      - "-w /etc/shadow -p wa -k identity"
+      - "-w /etc/sudoers -p wa -k sudoers"
+      - "-w /etc/sudoers.d/ -p wa -k sudoers"
+      - "-a always,exit -F arch=b64 -S execve -k commands"
+      - "-w /var/log/lastlog -p wa -k logins"
+      - "-w /var/run/utmp -p wa -k session"
+  
+  # Log retention
+  retention:
+    days: 90
+    compress: true
+    archive_to: "/var/log/bastion/archive"
+
+# -----------------------------------------------------------------------------
+# DevOps Tools Installation
+# -----------------------------------------------------------------------------
+devops_tools:
+  # Kubernetes tools
+  kubernetes:
+    kubectl:
+      enabled: true
+      version: "latest"
+    helm:
+      enabled: true
+      version: "latest"
+    k9s:
+      enabled: true
+      version: "latest"
+    kubectx:
+      enabled: true
+      version: "latest"
+    stern:
+      enabled: true
+      version: "latest"
+
+  # Cloud provider CLIs
+  cloud:
+    aws_cli:
+      enabled: true
+      version: "2"
+    gcloud:
+      enabled: true
+      version: "latest"
+    azure_cli:
+      enabled: true
+      version: "latest"
+    aliyun_cli:
+      enabled: true
+      version: "latest"
+
+  # Infrastructure as Code
+  iac:
+    terraform:
+      enabled: true
+      version: "latest"
+    packer:
+      enabled: true
+      version: "latest"
+    ansible:
+      enabled: true
+      version: "latest"
+    pulumi:
+      enabled: false
+      version: "latest"
+
+  # Container tools
+  containers:
+    docker_cli:
+      enabled: true
+      version: "latest"
+    podman:
+      enabled: true
+      version: "latest"
+    crictl:
+      enabled: true
+      version: "latest"
+    skopeo:
+      enabled: true
+      version: "latest"
+
+  # Git and version control
+  vcs:
+    git:
+      enabled: true
+      version: "latest"
+    gh_cli:
+      enabled: true
+      version: "latest"
+    git_lfs:
+      enabled: true
+      version: "latest"
+
+  # Networking tools
+  networking:
+    curl:
+      enabled: true
+    wget:
+      enabled: true
+    netcat:
+      enabled: true
+    tcpdump:
+      enabled: true
+    nmap:
+      enabled: true
+    traceroute:
+      enabled: true
+    mtr:
+      enabled: true
+
+  # Text processing and editors
+  text_processing:
+    jq:
+      enabled: true
+      version: "latest"
+    yq:
+      enabled: true
+      version: "latest"
+    vim:
+      enabled: true
+    neovim:
+      enabled: true
+    tmux:
+      enabled: true
+    fzf:
+      enabled: true
+    ripgrep:
+      enabled: true
+
+  # Monitoring and debugging
+  monitoring:
+    htop:
+      enabled: true
+    iotop:
+      enabled: true
+    ncdu:
+      enabled: true
+    dstat:
+      enabled: true
+    sysstat:
+      enabled: true
+    strace:
+      enabled: true
+
+# -----------------------------------------------------------------------------
+# User Management Configuration
+# -----------------------------------------------------------------------------
+user_config:
+  # Default shell for new users
+  default_shell: "/bin/bash"
+  
+  # Home directory base
+  home_base: "/home"
+  
+  # Skeleton directory for new users
+  skel_directory: "/etc/skel"
+  
+  # Password policy
+  password_policy:
+    min_days: 0
+    max_days: 90
+    warn_days: 14
+    inactive_days: 30
+  
+  # SSH key settings
+  ssh_keys:
+    authorized_keys_file: ".ssh/authorized_keys"
+    key_type: "ed25519"  # Recommended: ed25519 or rsa
+    key_bits: 4096       # Only for RSA keys
+
+# -----------------------------------------------------------------------------
+# User Groups Configuration
+# -----------------------------------------------------------------------------
+# These groups define different access levels on the bastion host
+user_groups:
+  # Full administrative access with passwordless sudo
+  bastion-admins:
+    gid: 2000
+    description: "Bastion administrators with full sudo access"
+    sudo_access: "ALL=(ALL) NOPASSWD: ALL"
+    ssh_access: true
+    session_recording: true
+
+  # Standard users with limited sudo access
+  bastion-users:
+    gid: 2001
+    description: "Standard bastion users with limited access"
+    sudo_access: "ALL=(ALL) NOPASSWD: /usr/bin/kubectl, /usr/local/bin/helm, /usr/bin/docker"
+    ssh_access: true
+    session_recording: true
+
+  # Read-only access for auditors
+  bastion-auditors:
+    gid: 2002
+    description: "Auditors with read-only access"
+    sudo_access: ""
+    ssh_access: true
+    session_recording: true
+
+  # Service accounts for automation
+  bastion-services:
+    gid: 2003
+    description: "Service accounts for automation tools"
+    sudo_access: "ALL=(ALL) NOPASSWD: ALL"
+    ssh_access: true
+    session_recording: false
+
+# -----------------------------------------------------------------------------
+# SSH Login Banner
+# -----------------------------------------------------------------------------
+ssh_banner:
+  enabled: true
+  # Banner style: "minimal", "standard", "detailed"
+  style: "detailed"
+  # Organization name for banner
+  organization: "Your Organization"
+  # Custom banner content (overrides style if set)
+  custom_content: |
+    ╔══════════════════════════════════════════════════════════════════════════════╗
+    ║                                                                              ║
+    ║   █▀▀▄ █▀▀█ █▀▀ ▀▀█▀▀ ░▀░ █▀▀█ █▀▀▄   █  █ █▀▀█ █▀▀ ▀▀█▀▀                    ║
+    ║   █▀▀▄ █▄▄█ ▀▀█ ░░█░░ ▀█▀ █░░█ █░░█   █▀▀█ █░░█ ▀▀█ ░░█░░                    ║
+    ║   ▀▀▀░ ▀░░▀ ▀▀▀ ░░▀░░ ▀▀▀ ▀▀▀▀ ▀░░▀   ▀░░▀ ▀▀▀▀ ▀▀▀ ░░▀░░                    ║
+    ║                                                                              ║
+    ╠══════════════════════════════════════════════════════════════════════════════╣
+    ║                                                                              ║
+    ║   ⚠️  AUTHORIZED ACCESS ONLY                                                 ║
+    ║                                                                              ║
+    ║   This system is the property of {{ organization }}.                         ║
+    ║   Unauthorized access to this system is strictly prohibited.                 ║
+    ║   All activities on this system are monitored and recorded.                  ║
+    ║                                                                              ║
+    ║   By continuing, you acknowledge that:                                       ║
+    ║   • You have explicit authorization to access this system                    ║
+    ║   • Your session will be recorded for security and audit purposes            ║
+    ║   • Violations will be reported to appropriate authorities                   ║
+    ║                                                                              ║
+    ╠══════════════════════════════════════════════════════════════════════════════╣
+    ║   📍 Host: {{ ansible_hostname }}                                            ║
+    ║   🌐 IP: {{ ansible_default_ipv4.address | default('N/A') }}                 ║
+    ║   📅 Date: {{ ansible_date_time.iso8601 }}                                   ║
+    ╚══════════════════════════════════════════════════════════════════════════════╝
+  
+  # MOTD (Message of the Day) settings
+  motd:
+    enabled: true
+    show_system_info: true
+    show_last_login: true
+    custom_message: |
+      
+      Welcome to the Bastion Host!
+      
+      📚 Quick Commands:
+        • bastion-cli status    - System status
+        • bastion-cli audit     - View audit logs
+        • bastion-cli help      - Full command reference
+      
+      🔐 Security Reminder:
+        • Your session is being recorded
+        • Use 'sudo' with caution
+        • Report any suspicious activity
+      
+
+# -----------------------------------------------------------------------------
+# CLI Tool Configuration
+# -----------------------------------------------------------------------------
+cli_config:
+  # Installation path
+  install_path: "/usr/local/bin"
+  
+  # Command name
+  command_name: "bastion-cli"
+  
+  # Enable auto-completion
+  completion:
+    bash: true
+    zsh: true
+  
+  # Color output
+  colors:
+    enabled: true
+    success: "green"
+    warning: "yellow"
+    error: "red"
+    info: "cyan"
+    header: "magenta"
+
+# -----------------------------------------------------------------------------
+# Logging and Monitoring
+# -----------------------------------------------------------------------------
+logging_config:
+  # Syslog configuration
+  syslog:
+    enabled: true
+    remote_server: ""  # Leave empty for local only
+    remote_port: 514
+    protocol: "udp"
+  
+  # Log rotation
+  logrotate:
+    enabled: true
+    rotate: 7
+    daily: true
+    compress: true
+    delaycompress: true
+    missingok: true
+    notifempty: true

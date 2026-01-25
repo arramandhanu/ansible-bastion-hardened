@@ -1,0 +1,54 @@
+# =============================================================================
+# AIDE Configuration
+# =============================================================================
+# Managed by Ansible - Do not edit manually
+# Template: roles/security_hardening/templates/aide/aide.conf.j2
+# =============================================================================
+
+# Database locations
+database_in=file:{{ security_aide.database_path }}
+database_out=file:{{ security_aide.database_new_path }}
+database_new=file:{{ security_aide.database_new_path }}
+
+# Logging
+verbose=5
+report_url=stdout
+
+# Define custom rules
+NORMAL = p+i+n+u+g+s+m+c+acl+xattrs+sha256
+DIR = p+i+n+u+g+acl+xattrs
+PERMS = p+u+g+acl+xattrs
+LOG = p+u+g+n+acl+xattrs+ftype
+CONTENT = sha256+ftype
+CONTENT_EX = sha256+ftype+p+u+g+n+acl+xattrs
+DATAONLY = p+n+u+g+s+acl+xattrs+sha256
+
+# Directories to monitor
+/boot CONTENT_EX
+/bin CONTENT_EX
+/sbin CONTENT_EX
+/lib CONTENT_EX
+/lib64 CONTENT_EX
+/usr/bin CONTENT_EX
+/usr/sbin CONTENT_EX
+/usr/lib CONTENT_EX
+/usr/lib64 CONTENT_EX
+
+# Configuration files
+/etc CONTENT_EX
+!/etc/mtab
+!/etc/adjtime
+!/etc/.*~
+
+# Exclude volatile files
+!/var/log
+!/var/spool
+!/var/cache
+!/var/lib/aide
+!/var/lib/dpkg
+!/var/lib/dnf
+!/var/lib/rpm
+!/tmp
+!/run
+!/proc
+!/sys

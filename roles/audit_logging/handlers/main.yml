@@ -1,0 +1,18 @@
+---
+# =============================================================================
+# Audit Logging Role - Handlers
+# =============================================================================
+
+- name: "restart auditd"
+  ansible.builtin.service:
+    name: auditd
+    state: restarted
+
+- name: "reload audit rules"
+  ansible.builtin.command: augenrules --load
+  changed_when: true
+
+- name: "restart rsyslog"
+  ansible.builtin.service:
+    name: rsyslog
+    state: restarted

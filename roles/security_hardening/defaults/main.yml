@@ -1,0 +1,168 @@
+---
+# =============================================================================
+# Security Hardening Role - Default Variables
+# =============================================================================
+# Comprehensive security configuration options for bastion hosts.
+# Override these in group_vars/host_vars as needed.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# SSH Server Configuration
+# -----------------------------------------------------------------------------
+security_ssh_config:
+  # Network settings
+  port: "{{ ssh_config.port | default(22) }}"
+  listen_address: "0.0.0.0"
+  address_family: "any"
+  
+  # Authentication settings
+  permit_root_login: "{{ ssh_config.permit_root_login | default('no') }}"
+  password_authentication: "{{ ssh_config.password_authentication | default('no') }}"
+  pubkey_authentication: "{{ ssh_config.pubkey_authentication | default('yes') }}"
+  permit_empty_passwords: "no"
+  challenge_response_authentication: "no"
+  kerberos_authentication: "no"
+  gssapi_authentication: "no"
+  
+  # Session settings
+  max_auth_tries: "{{ ssh_config.max_auth_tries | default(3) }}"
+  max_sessions: "{{ ssh_config.max_sessions | default(10) }}"
+  max_startups: "10:30:60"
+  login_grace_time: "60"
+  client_alive_interval: "{{ ssh_config.client_alive_interval | default(300) }}"
+  client_alive_count_max: "{{ ssh_config.client_alive_count_max | default(2) }}"
+  
+  # Security features
+  x11_forwarding: "{{ ssh_config.x11_forwarding | default('no') }}"
+  allow_agent_forwarding: "{{ ssh_config.allow_agent_forwarding | default('yes') }}"
+  allow_tcp_forwarding: "{{ ssh_config.allow_tcp_forwarding | default('yes') }}"
+  gateway_ports: "{{ ssh_config.gateway_ports | default('no') }}"
+  permit_tunnel: "{{ ssh_config.permit_tunnel | default('no') }}"
+  
+  # Logging
+  syslog_facility: "AUTH"
+  log_level: "{{ ssh_config.log_level | default('VERBOSE') }}"
+  
+  # Banner
+  banner: "/etc/ssh/banner"
+  print_motd: "no"
+  print_last_log: "yes"
+  
+  # Environment
+  accept_env: "LANG LC_*"
+  
+  # Subsystems
+  subsystem_sftp: "internal-sftp"
+
+# SSH allowed users and groups
+security_ssh_allowed_users: "{{ ssh_config.allowed_users | default([]) }}"
+security_ssh_allowed_groups: "{{ ssh_config.allowed_groups | default(['bastion-admins', 'bastion-users']) }}"
+
+# SSH cryptographic algorithms (secure defaults)
+security_ssh_kex_algorithms:
+  - "curve25519-sha256@libssh.org"
+  - "curve25519-sha256"
+  - "diffie-hellman-group16-sha512"
+  - "diffie-hellman-group18-sha512"
+  - "diffie-hellman-group-exchange-sha256"
+
+security_ssh_ciphers:
+  - "chacha20-poly1305@openssh.com"
+  - "aes256-gcm@openssh.com"
+  - "aes128-gcm@openssh.com"
+  - "aes256-ctr"
+  - "aes192-ctr"
+  - "aes128-ctr"
+
+security_ssh_macs:
+  - "hmac-sha2-512-etm@openssh.com"
+  - "hmac-sha2-256-etm@openssh.com"
+  - "hmac-sha2-512"
+  - "hmac-sha2-256"
+
+security_ssh_host_key_algorithms:
+  - "ssh-ed25519"
+  - "rsa-sha2-512"
+  - "rsa-sha2-256"
+
+# -----------------------------------------------------------------------------
+# Fail2ban Configuration
+# -----------------------------------------------------------------------------
+security_fail2ban:
+  enabled: "{{ security_config.fail2ban.enabled | default(true) }}"
+  # Default jail settings
+  default_bantime: "{{ security_config.fail2ban.bantime | default(3600) }}"
+  default_findtime: "{{ security_config.fail2ban.findtime | default(600) }}"
+  default_maxretry: "{{ security_config.fail2ban.maxretry | default(5) }}"
+  # IPs to ignore
+  ignoreip: "{{ security_config.fail2ban.ignoreip | default(['127.0.0.1/8', '::1']) }}"
+  # Notification settings
+  destemail: "root@localhost"
+  sender: "fail2ban@localhost"
+  action: "%(action_)s"
+  
+  # SSH jail configuration
+  ssh_jail:
+    enabled: true
+    port: "{{ security_ssh_config.port }}"
+    filter: "sshd"
+    logpath: "/var/log/auth.log"
+    maxretry: 3
+    bantime: 3600
+    findtime: 600
+
+# -----------------------------------------------------------------------------
+# Firewall Configuration
+# -----------------------------------------------------------------------------
+security_firewall:
+  enabled: "{{ security_config.firewall.enabled | default(true) }}"
+  default_policy: "{{ security_config.firewall.default_policy | default('deny') }}"
+  
+  # Allowed ports
+  allowed_ports: "{{ security_config.firewall.allowed_ports | default([{'port': 22, 'proto': 'tcp', 'comment': 'SSH'}]) }}"
+  
+  # Rate limiting for SSH
+  ssh_rate_limit:
+    enabled: true
+    limit: "6/minute"
+
+# -----------------------------------------------------------------------------
+# AIDE (File Integrity Monitoring)
+# -----------------------------------------------------------------------------
+security_aide:
+  enabled: "{{ security_config.aide.enabled | default(true) }}"
+  # Cron schedule for integrity checks
+  check_schedule: "{{ security_config.aide.check_schedule | default('0 5 * * *') }}"
+  # Email for reports
+  report_email: "root"
+  # Database location
+  database_path: "/var/lib/aide/aide.db.gz"
+  database_new_path: "/var/lib/aide/aide.db.new.gz"
+
+# -----------------------------------------------------------------------------
+# Automatic Security Updates
+# -----------------------------------------------------------------------------
+security_auto_updates:
+  enabled: "{{ security_config.auto_updates.enabled | default(true) }}"
+  security_only: "{{ security_config.auto_updates.security_only | default(true) }}"
+  reboot_if_required: "{{ security_config.auto_updates.reboot_if_required | default(false) }}"
+  # Update schedule (random delay to avoid thundering herd)
+  random_sleep: 1800
+
+# -----------------------------------------------------------------------------
+# Additional Security Settings
+# -----------------------------------------------------------------------------
+security_disable_unused_users: true
+security_lock_root_account: false
+security_password_quality:
+  minlen: 14
+  dcredit: -1
+  ucredit: -1
+  ocredit: -1
+  lcredit: -1
+
+# PAM settings
+security_pam_config:
+  enforce_for_root: false
+  remember: 5
+  unlock_time: 600

@@ -1,0 +1,37 @@
+---
+# =============================================================================
+# User Management Role - Groups Configuration
+# =============================================================================
+
+- name: "groups | Merge default and custom groups"
+  ansible.builtin.set_fact:
+    all_groups: "{{ users_default_groups | combine(users_groups | default({})) }}"
+
+- name: "groups | Create bastion groups"
+  ansible.builtin.group:
+    name: "{{ item.key }}"
+    gid: "{{ item.value.gid }}"
+    state: present
+    system: false
+  loop: "{{ all_groups | dict2items }}"
+
+- name: "groups | Document groups"
+  ansible.builtin.copy:
+    dest: /etc/bastion/groups.info
+    content: |
+      # =============================================================================
+      # Bastion Host Groups
+      # =============================================================================
+      # Managed by Ansible - Do not edit manually
+      # Generated: {{ ansible_date_time.iso8601 }}
+      # =============================================================================
+      
+      {% for group_name, group_config in all_groups.items() %}
+      {{ group_name }} (GID: {{ group_config.gid }})
+        Description: {{ group_config.description }}
+        SSH Access: {{ 'Yes' if group_config.ssh_access else 'No' }}
+        Session Recording: {{ 'Yes' if group_config.session_recording else 'No' }}
+        Sudo Access: {{ group_config.sudo_access if group_config.sudo_access else 'None' }}
+      
+      {% endfor %}
+    mode: "0644"

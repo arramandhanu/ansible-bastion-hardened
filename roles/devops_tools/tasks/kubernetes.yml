@@ -1,0 +1,120 @@
+---
+# =============================================================================
+# DevOps Tools Role - Kubernetes Tools
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# kubectl
+# -----------------------------------------------------------------------------
+- name: "kubernetes | Install kubectl"
+  when: tools_kubernetes.kubectl.enabled | bool
+  block:
+    - name: "kubernetes | Get latest kubectl version"
+      ansible.builtin.uri:
+        url: https://dl.k8s.io/release/stable.txt
+        return_content: true
+      register: kubectl_version
+      when: tools_kubernetes.kubectl.version == 'latest'
+
+    - name: "kubernetes | Set kubectl version"
+      ansible.builtin.set_fact:
+        kubectl_ver: "{{ kubectl_version.content | default(tools_kubernetes.kubectl.version) | trim }}"
+
+    - name: "kubernetes | Download kubectl"
+      ansible.builtin.get_url:
+        url: "https://dl.k8s.io/release/{{ kubectl_ver }}/bin/linux/amd64/kubectl"
+        dest: "{{ tools_install_dir }}/kubectl"
+        mode: "0755"
+      when: ansible_architecture == 'x86_64'
+
+# -----------------------------------------------------------------------------
+# Helm
+# -----------------------------------------------------------------------------
+- name: "kubernetes | Install Helm"
+  when: tools_kubernetes.helm.enabled | bool
+  block:
+    - name: "kubernetes | Download Helm installer"
+      ansible.builtin.get_url:
+        url: https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+        dest: "{{ tools_temp_dir }}/get_helm.sh"
+        mode: "0755"
+
+    - name: "kubernetes | Install Helm"
+      ansible.builtin.command:
+        cmd: "{{ tools_temp_dir }}/get_helm.sh"
+      environment:
+        HELM_INSTALL_DIR: "{{ tools_install_dir }}"
+        USE_SUDO: "false"
+      changed_when: true
+
+# -----------------------------------------------------------------------------
+# k9s
+# -----------------------------------------------------------------------------
+- name: "kubernetes | Install k9s"
+  when: tools_kubernetes.k9s.enabled | bool
+  block:
+    - name: "kubernetes | Get latest k9s version"
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/derailed/k9s/releases/latest
+        return_content: true
+      register: k9s_release
+
+    - name: "kubernetes | Download k9s"
+      ansible.builtin.unarchive:
+        src: "https://github.com/derailed/k9s/releases/download/{{ k9s_release.json.tag_name }}/k9s_Linux_amd64.tar.gz"
+        dest: "{{ tools_install_dir }}"
+        remote_src: true
+        include:
+          - k9s
+        mode: "0755"
+
+# -----------------------------------------------------------------------------
+# kubectx and kubens
+# -----------------------------------------------------------------------------
+- name: "kubernetes | Install kubectx and kubens"
+  when: tools_kubernetes.kubectx.enabled | bool
+  block:
+    - name: "kubernetes | Get latest kubectx version"
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/ahmetb/kubectx/releases/latest
+        return_content: true
+      register: kubectx_release
+
+    - name: "kubernetes | Download kubectx"
+      ansible.builtin.unarchive:
+        src: "https://github.com/ahmetb/kubectx/releases/download/{{ kubectx_release.json.tag_name }}/kubectx_{{ kubectx_release.json.tag_name }}_linux_x86_64.tar.gz"
+        dest: "{{ tools_install_dir }}"
+        remote_src: true
+        include:
+          - kubectx
+        mode: "0755"
+
+    - name: "kubernetes | Download kubens"
+      ansible.builtin.unarchive:
+        src: "https://github.com/ahmetb/kubectx/releases/download/{{ kubectx_release.json.tag_name }}/kubens_{{ kubectx_release.json.tag_name }}_linux_x86_64.tar.gz"
+        dest: "{{ tools_install_dir }}"
+        remote_src: true
+        include:
+          - kubens
+        mode: "0755"
+
+# -----------------------------------------------------------------------------
+# stern
+# -----------------------------------------------------------------------------
+- name: "kubernetes | Install stern"
+  when: tools_kubernetes.stern.enabled | bool
+  block:
+    - name: "kubernetes | Get latest stern version"
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/stern/stern/releases/latest
+        return_content: true
+      register: stern_release
+
+    - name: "kubernetes | Download stern"
+      ansible.builtin.unarchive:
+        src: "https://github.com/stern/stern/releases/download/{{ stern_release.json.tag_name }}/stern_{{ stern_release.json.tag_name | regex_replace('^v', '') }}_linux_amd64.tar.gz"
+        dest: "{{ tools_install_dir }}"
+        remote_src: true
+        include:
+          - stern
+        mode: "0755"

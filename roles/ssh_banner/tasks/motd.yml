@@ -1,0 +1,35 @@
+---
+# =============================================================================
+# SSH Banner Role - MOTD Configuration
+# =============================================================================
+
+- name: "motd | Disable default MOTD components (Debian)"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/update-motd.d/10-help-text
+    - /etc/update-motd.d/50-motd-news
+    - /etc/update-motd.d/91-release-upgrade
+  when: ansible_os_family == 'Debian'
+
+- name: "motd | Deploy custom MOTD script (Debian)"
+  ansible.builtin.template:
+    src: motd-dynamic.sh.j2
+    dest: /etc/update-motd.d/00-bastion
+    mode: "0755"
+  when: ansible_os_family == 'Debian'
+
+- name: "motd | Deploy static MOTD (RedHat)"
+  ansible.builtin.template:
+    src: motd.j2
+    dest: /etc/motd
+    mode: "0644"
+  when: ansible_os_family == 'RedHat'
+
+- name: "motd | Deploy dynamic MOTD script (RedHat)"
+  ansible.builtin.template:
+    src: motd-dynamic.sh.j2
+    dest: /etc/profile.d/bastion-motd.sh
+    mode: "0755"
+  when: ansible_os_family == 'RedHat'

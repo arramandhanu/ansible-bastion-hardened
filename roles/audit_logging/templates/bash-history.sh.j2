@@ -1,0 +1,36 @@
+# =============================================================================
+# Bastion Command History Configuration
+# =============================================================================
+# Managed by Ansible - Do not edit manually
+# =============================================================================
+
+# History format with timestamp
+export HISTTIMEFORMAT="{{ audit_history.format }} "
+export HISTSIZE={{ audit_history.file_size }}
+export HISTFILESIZE={{ audit_history.file_size }}
+
+# Don't store duplicates and commands starting with space
+export HISTCONTROL=ignoreboth:erasedups
+
+# Append to history file
+shopt -s histappend
+
+# Save history after each command
+export PROMPT_COMMAND='history -a'
+
+{% if audit_history.syslog_enabled %}
+# Log commands to syslog
+log_command() {
+    local cmd
+    cmd=$(history 1 | sed 's/^[ ]*[0-9]*[ ]*//')
+    if [[ -n "$cmd" ]]; then
+        logger -p local6.info -t bastion-cmd "user=$USER pwd=$PWD cmd=$cmd"
+    fi
+}
+export PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND; }log_command"
+{% endif %}
+
+# Secure history file
+if [[ -f "$HOME/.bash_history" ]]; then
+    chmod 600 "$HOME/.bash_history"
+fi

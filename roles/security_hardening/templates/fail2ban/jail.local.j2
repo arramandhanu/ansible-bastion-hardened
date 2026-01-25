@@ -1,0 +1,44 @@
+# =============================================================================
+# Fail2ban Local Configuration
+# =============================================================================
+# Managed by Ansible - Do not edit manually
+# Template: roles/security_hardening/templates/fail2ban/jail.local.j2
+# =============================================================================
+
+[DEFAULT]
+# Default ban settings
+bantime = {{ security_fail2ban.default_bantime }}
+findtime = {{ security_fail2ban.default_findtime }}
+maxretry = {{ security_fail2ban.default_maxretry }}
+
+# IPs to ignore
+ignoreip = {{ security_fail2ban.ignoreip | join(' ') }}
+
+# Backend
+{% if ansible_os_family == 'Debian' %}
+backend = systemd
+{% else %}
+backend = auto
+{% endif %}
+
+# Email settings
+destemail = {{ security_fail2ban.destemail }}
+sender = {{ security_fail2ban.sender }}
+mta = sendmail
+
+# Ban action
+{% if ansible_os_family == 'RedHat' %}
+banaction = firewallcmd-rich-rules[actiontype=<multiport>]
+banaction_allports = firewallcmd-rich-rules[actiontype=<allports>]
+{% else %}
+banaction = ufw
+banaction_allports = ufw
+{% endif %}
+
+# Action to take
+action = {{ security_fail2ban.action }}
+
+# Enable persistent bans
+bantime.increment = true
+bantime.factor = 24
+bantime.maxtime = 1w

@@ -1,0 +1,46 @@
+---
+# =============================================================================
+# Audit Logging Role - Metadata
+# =============================================================================
+# Comprehensive audit logging for bastion hosts including session recording,
+# command logging, and compliance reporting.
+#
+# CAPABILITIES:
+#   - auditd configuration for system call auditing
+#   - tlog for terminal session recording
+#   - Command history logging
+#   - Centralized log management
+#   - Log rotation and archival
+#
+# DEPENDENCIES:
+#   - common role
+#   - security_hardening role (recommended)
+# =============================================================================
+
+dependencies:
+  - role: common
+
+galaxy_info:
+  author: "DevOps Team"
+  description: "Comprehensive audit logging for bastion hosts"
+  license: "MIT"
+  min_ansible_version: "2.12"
+  platforms:
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+    - name: Debian
+      versions:
+        - bullseye
+        - bookworm
+  galaxy_tags:
+    - audit
+    - logging
+    - security
+    - compliance
+    - bastion

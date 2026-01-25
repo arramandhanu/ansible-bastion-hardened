@@ -1,0 +1,148 @@
+---
+# =============================================================================
+# Main Site Playbook - Bastion Host Configuration
+# =============================================================================
+# This is the primary entry point for deploying and configuring bastion hosts.
+# It orchestrates all roles in the correct dependency order.
+#
+# USAGE:
+#   Full deployment:
+#     ansible-playbook -i inventory/hosts.yml playbooks/site.yml
+#
+#   With specific tags:
+#     ansible-playbook -i inventory/hosts.yml playbooks/site.yml --tags security
+#
+#   Dry run:
+#     ansible-playbook -i inventory/hosts.yml playbooks/site.yml --check
+#
+# TAGS:
+#   - common          : Base system configuration
+#   - security        : Security hardening (SSH, firewall, fail2ban)
+#   - audit           : Audit logging configuration
+#   - tools           : DevOps tools installation
+#   - users           : User management
+#   - banner          : SSH banner configuration
+#   - all             : Run everything (default)
+# =============================================================================
+
+- name: "Bastion Host Configuration"
+  hosts: bastion_hosts
+  become: true
+  gather_facts: true
+  
+  # Pre-flight checks before running any roles
+  pre_tasks:
+    - name: "Validate target system"
+      ansible.builtin.assert:
+        that:
+          - ansible_os_family in ['RedHat', 'Debian']
+        fail_msg: "Unsupported OS family: {{ ansible_os_family }}. Only RedHat and Debian families are supported."
+        success_msg: "Target system validated: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+      tags: always
+
+    - name: "Display deployment information"
+      ansible.builtin.debug:
+        msg: |
+          ═══════════════════════════════════════════════════════════════
+          Bastion Host Deployment
+          ═══════════════════════════════════════════════════════════════
+          Target Host    : {{ inventory_hostname }}
+          OS             : {{ ansible_distribution }} {{ ansible_distribution_version }}
+          Architecture   : {{ ansible_architecture }}
+          Python         : {{ ansible_python_version }}
+          Environment    : {{ bastion_environment | default('development') }}
+          Timestamp      : {{ ansible_date_time.iso8601 }}
+          ═══════════════════════════════════════════════════════════════
+      tags: always
+
+    - name: "Ensure log directory exists"
+      ansible.builtin.file:
+        path: "{{ audit_config.log_directory | default('/var/log/bastion') }}"
+        state: directory
+        mode: "0750"
+        owner: root
+        group: root
+      tags: always
+
+  # Role execution in dependency order
+  roles:
+    # Phase 1: Base system configuration
+    - role: common
+      tags:
+        - common
+        - base
+      
+    # Phase 2: Security hardening
+    - role: security_hardening
+      tags:
+        - security
+        - hardening
+
+    # Phase 3: Audit logging setup
+    - role: audit_logging
+      tags:
+        - audit
+        - logging
+
+    # Phase 4: DevOps tools installation
+    - role: devops_tools
+      tags:
+        - tools
+        - devops
+
+    # Phase 5: User management
+    - role: user_management
+      tags:
+        - users
+        - accounts
+
+    # Phase 6: SSH banner configuration
+    - role: ssh_banner
+      tags:
+        - banner
+        - motd
+
+  # Post-deployment tasks
+  post_tasks:
+    - name: "Generate deployment summary"
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/../templates/deployment-summary.j2"
+        dest: "/var/log/bastion/deployment-{{ ansible_date_time.date }}.log"
+        mode: "0640"
+      tags: always
+      ignore_errors: true
+
+    - name: "Display completion message"
+      ansible.builtin.debug:
+        msg: |
+          ═══════════════════════════════════════════════════════════════
+          ✅ Bastion Host Configuration Complete!
+          ═══════════════════════════════════════════════════════════════
+          
+          Next Steps:
+            1. Review audit logs: bastion-cli audit view
+            2. Create users: bastion-cli user create
+            3. Check system status: bastion-cli status
+          
+          Security Reminder:
+            • Test SSH connectivity before disconnecting
+            • Verify user access and sudo permissions
+            • Review firewall rules if access issues occur
+          
+          ═══════════════════════════════════════════════════════════════
+      tags: always
+
+  # Error handling
+  handlers:
+    - name: "Restart SSH service"
+      ansible.builtin.service:
+        name: "{{ 'ssh' if ansible_os_family == 'Debian' else 'sshd' }}"
+        state: restarted
+      listen: "restart sshd"
+
+    - name: "Reload firewall"
+      ansible.builtin.service:
+        name: "{{ 'ufw' if ansible_os_family == 'Debian' else 'firewalld' }}"
+        state: reloaded
+      listen: "reload firewall"
+      ignore_errors: true

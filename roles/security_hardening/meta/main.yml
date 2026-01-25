@@ -1,0 +1,46 @@
+---
+# =============================================================================
+# Security Hardening Role - Metadata
+# =============================================================================
+# This role implements comprehensive security hardening for bastion hosts
+# following CIS benchmarks and industry best practices.
+#
+# CAPABILITIES:
+#   - SSH server hardening with secure algorithms
+#   - Firewall configuration (UFW/firewalld)
+#   - Fail2ban intrusion prevention
+#   - File integrity monitoring (AIDE)
+#   - Automatic security updates
+#   - PAM configuration
+#
+# DEPENDENCIES:
+#   - common role must be run first
+# =============================================================================
+
+dependencies:
+  - role: common
+
+galaxy_info:
+  author: "DevOps Team"
+  description: "Security hardening for bastion hosts"
+  license: "MIT"
+  min_ansible_version: "2.12"
+  platforms:
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+    - name: Debian
+      versions:
+        - bullseye
+        - bookworm
+  galaxy_tags:
+    - security
+    - hardening
+    - ssh
+    - firewall
+    - bastion

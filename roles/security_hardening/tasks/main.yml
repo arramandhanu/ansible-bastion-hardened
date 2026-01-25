@@ -1,0 +1,66 @@
+---
+# =============================================================================
+# Security Hardening Role - Main Tasks
+# =============================================================================
+# Orchestrates all security hardening subtasks in proper order.
+# =============================================================================
+
+- name: "security | Display role information"
+  ansible.builtin.debug:
+    msg: |
+      ┌─────────────────────────────────────────────────────────────┐
+      │ 🔐 Security Hardening Role                                 │
+      ├─────────────────────────────────────────────────────────────┤
+      │ SSH Port         : {{ security_ssh_config.port }}
+      │ Fail2ban         : {{ 'Enabled' if security_fail2ban.enabled else 'Disabled' }}
+      │ Firewall         : {{ 'Enabled' if security_firewall.enabled else 'Disabled' }}
+      │ AIDE             : {{ 'Enabled' if security_aide.enabled else 'Disabled' }}
+      │ Auto-Updates     : {{ 'Enabled' if security_auto_updates.enabled else 'Disabled' }}
+      └─────────────────────────────────────────────────────────────┘
+  tags:
+    - security
+    - info
+
+# SSH hardening
+- name: "security | Configure SSH server"
+  ansible.builtin.include_tasks: "ssh.yml"
+  tags:
+    - security
+    - ssh
+
+# Firewall configuration
+- name: "security | Configure firewall"
+  ansible.builtin.include_tasks: "firewall.yml"
+  tags:
+    - security
+    - firewall
+
+# Fail2ban setup
+- name: "security | Configure fail2ban"
+  ansible.builtin.include_tasks: "fail2ban.yml"
+  tags:
+    - security
+    - fail2ban
+
+# Automatic security updates
+- name: "security | Configure automatic updates"
+  ansible.builtin.include_tasks: "auto-updates.yml"
+  tags:
+    - security
+    - updates
+
+# File integrity monitoring
+- name: "security | Configure AIDE"
+  ansible.builtin.include_tasks: "aide.yml"
+  when: security_aide.enabled | bool
+  tags:
+    - security
+    - aide
+    - integrity
+
+# Additional hardening measures
+- name: "security | Apply additional hardening"
+  ansible.builtin.include_tasks: "hardening.yml"
+  tags:
+    - security
+    - hardening

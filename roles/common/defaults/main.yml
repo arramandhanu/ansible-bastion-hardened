@@ -1,0 +1,158 @@
+---
+# =============================================================================
+# Common Role - Default Variables
+# =============================================================================
+# These are the default values for the common role. Override these in your
+# inventory group_vars or host_vars as needed.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Package Management
+# -----------------------------------------------------------------------------
+common_update_packages: true
+common_upgrade_packages: true
+common_auto_remove_unused: true
+
+# Essential packages to install on all systems
+common_essential_packages:
+  - ca-certificates
+  - curl
+  - wget
+  - gnupg
+  - lsb-release
+  - software-properties-common
+  - apt-transport-https
+  - unzip
+  - tar
+  - gzip
+  - bzip2
+  - xz-utils
+  - file
+  - less
+  - tree
+  - rsync
+  - openssl
+  - sudo
+  - bash-completion
+
+# RedHat-specific packages
+common_rhel_packages:
+  - epel-release
+  - yum-utils
+  - policycoreutils-python-utils
+
+# Debian-specific packages  
+common_debian_packages:
+  - apt-transport-https
+  - debian-archive-keyring
+
+# -----------------------------------------------------------------------------
+# System Configuration
+# -----------------------------------------------------------------------------
+# Timezone (use IANA timezone format)
+common_timezone: "{{ bastion_timezone | default('UTC') }}"
+
+# Locale settings
+common_locale: "{{ bastion_locale | default('en_US.UTF-8') }}"
+common_language: "en_US.UTF-8"
+
+# Hostname configuration
+common_set_hostname: true
+common_hostname: "{{ inventory_hostname }}"
+common_domain: ""
+
+# -----------------------------------------------------------------------------
+# Time Synchronization
+# -----------------------------------------------------------------------------
+common_ntp_enabled: true
+common_ntp_servers:
+  - 0.pool.ntp.org
+  - 1.pool.ntp.org
+  - 2.pool.ntp.org
+  - 3.pool.ntp.org
+
+# Chrony configuration (preferred for RHEL/Debian)
+common_chrony_enabled: true
+
+# -----------------------------------------------------------------------------
+# System Tuning
+# -----------------------------------------------------------------------------
+common_sysctl_settings:
+  # Network security settings
+  net.ipv4.conf.all.rp_filter: 1
+  net.ipv4.conf.default.rp_filter: 1
+  net.ipv4.icmp_echo_ignore_broadcasts: 1
+  net.ipv4.conf.all.accept_source_route: 0
+  net.ipv4.conf.default.accept_source_route: 0
+  net.ipv4.conf.all.send_redirects: 0
+  net.ipv4.conf.default.send_redirects: 0
+  net.ipv4.conf.all.accept_redirects: 0
+  net.ipv4.conf.default.accept_redirects: 0
+  net.ipv4.conf.all.secure_redirects: 0
+  net.ipv4.conf.default.secure_redirects: 0
+  net.ipv4.icmp_ignore_bogus_error_responses: 1
+  net.ipv4.tcp_syncookies: 1
+  net.ipv4.conf.all.log_martians: 1
+  net.ipv4.conf.default.log_martians: 1
+  
+  # IPv6 settings (disable if not needed)
+  net.ipv6.conf.all.accept_redirects: 0
+  net.ipv6.conf.default.accept_redirects: 0
+  
+  # Kernel security
+  kernel.randomize_va_space: 2
+  kernel.kptr_restrict: 2
+  kernel.dmesg_restrict: 1
+  kernel.perf_event_paranoid: 3
+  kernel.yama.ptrace_scope: 1
+  
+  # File system security
+  fs.protected_hardlinks: 1
+  fs.protected_symlinks: 1
+  fs.suid_dumpable: 0
+
+# -----------------------------------------------------------------------------
+# Directory Structure
+# -----------------------------------------------------------------------------
+common_directories:
+  - path: /var/log/bastion
+    mode: "0750"
+    owner: root
+    group: root
+  - path: /etc/bastion
+    mode: "0755"
+    owner: root
+    group: root
+  - path: /opt/bastion
+    mode: "0755"
+    owner: root
+    group: root
+
+# -----------------------------------------------------------------------------
+# Swap Configuration
+# -----------------------------------------------------------------------------
+common_configure_swap: false
+common_swap_size_mb: 2048
+common_swappiness: 10
+
+# -----------------------------------------------------------------------------
+# Resource Limits
+# -----------------------------------------------------------------------------
+common_configure_limits: true
+common_limits:
+  - domain: "*"
+    type: soft
+    item: nofile
+    value: 65535
+  - domain: "*"
+    type: hard
+    item: nofile
+    value: 65535
+  - domain: "*"
+    type: soft
+    item: nproc
+    value: 65535
+  - domain: "*"
+    type: hard
+    item: nproc
+    value: 65535
