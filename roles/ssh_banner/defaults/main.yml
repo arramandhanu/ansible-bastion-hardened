@@ -28,7 +28,7 @@ banner_styles:
     ╔══════════════════════════════════════════════════════════════════╗
     ║  ⚠️  AUTHORIZED ACCESS ONLY - All sessions are recorded          ║
     ╚══════════════════════════════════════════════════════════════════╝
-  
+
   standard: |
     ╔══════════════════════════════════════════════════════════════════╗
     ║                    🔐 AUTHORIZED ACCESS ONLY 🔐                   ║
@@ -37,7 +37,7 @@ banner_styles:
     ║  Unauthorized access is strictly prohibited.
     ║  All activities are monitored and recorded.
     ╚══════════════════════════════════════════════════════════════════╝
-  
+
   detailed: |
     ╔══════════════════════════════════════════════════════════════════════════════╗
     ║                                                                              ║

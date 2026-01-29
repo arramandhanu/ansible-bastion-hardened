@@ -29,7 +29,7 @@
   hosts: bastion_hosts
   become: true
   gather_facts: true
-  
+
   # Pre-flight checks before running any roles
   pre_tasks:
     - name: "Validate target system"
@@ -71,7 +71,7 @@
       tags:
         - common
         - base
-      
+
     # Phase 2: Security hardening
     - role: security_hardening
       tags:
@@ -118,17 +118,17 @@
           ═══════════════════════════════════════════════════════════════
           ✅ Bastion Host Configuration Complete!
           ═══════════════════════════════════════════════════════════════
-          
+
           Next Steps:
             1. Review audit logs: bastion-cli audit view
             2. Create users: bastion-cli user create
             3. Check system status: bastion-cli status
-          
+
           Security Reminder:
             • Test SSH connectivity before disconnecting
             • Verify user access and sudo permissions
             • Review firewall rules if access issues occur
-          
+
           ═══════════════════════════════════════════════════════════════
       tags: always
 

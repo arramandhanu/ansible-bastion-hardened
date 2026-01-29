@@ -63,6 +63,5 @@ enable_list:
   - var-naming
 
 offline: false
-parseable: true
 quiet: false
 verbosity: 1

@@ -13,7 +13,7 @@
   hosts: bastion_hosts
   become: true
   gather_facts: true
-  
+
   vars_files:
     - "{{ playbook_dir }}/../{{ user_file }}"
 

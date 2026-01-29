@@ -111,14 +111,14 @@ users_skel_config:
   bashrc_additions: |
     # Bastion Host User Configuration
     # Managed by Ansible
-    
+
     # Enable command history timestamping
     export HISTTIMEFORMAT="%Y-%m-%d %H:%M:%S "
     export HISTSIZE=10000
     export HISTFILESIZE=10000
-    
+
     # Custom prompt for bastion
     PS1='\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
-    
+
     # Reminder that session is being recorded
     echo -e "\n\033[1;33m⚠️  This session is being recorded for audit purposes.\033[0m\n"

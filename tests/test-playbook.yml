@@ -12,7 +12,7 @@
   hosts: localhost
   gather_facts: false
   connection: local
-  
+
   vars_files:
     - "../inventory/group_vars/all.yml"
 
@@ -67,8 +67,8 @@
           ═══════════════════════════════════════════════════════════════
           ✅ All configuration validated successfully!
           ═══════════════════════════════════════════════════════════════
-          
+
           You can now run the deployment:
             ansible-playbook -i inventory/hosts.yml playbooks/site.yml
-          
+
           ═══════════════════════════════════════════════════════════════

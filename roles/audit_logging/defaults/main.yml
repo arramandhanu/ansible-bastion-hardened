@@ -56,44 +56,44 @@ audit_default_rules:
   - "-w /etc/shadow -p wa -k identity"
   - "-w /etc/gshadow -p wa -k identity"
   - "-w /etc/security/opasswd -p wa -k identity"
-  
+
   # Sudo and privilege escalation
   - "-w /etc/sudoers -p wa -k sudoers"
   - "-w /etc/sudoers.d/ -p wa -k sudoers"
   - "-w /var/log/sudo.log -p wa -k sudo_log"
-  
+
   # SSH configuration
   - "-w /etc/ssh/sshd_config -p wa -k sshd_config"
   - "-w /etc/ssh/sshd_config.d/ -p wa -k sshd_config"
-  
+
   # Login and session tracking
   - "-w /var/log/lastlog -p wa -k logins"
   - "-w /var/run/utmp -p wa -k session"
   - "-w /var/log/wtmp -p wa -k logins"
   - "-w /var/log/btmp -p wa -k logins"
   - "-w /var/log/faillog -p wa -k logins"
-  
+
   # Command execution
   - "-a always,exit -F arch=b64 -S execve -k commands"
   - "-a always,exit -F arch=b32 -S execve -k commands"
-  
+
   # System time changes
   - "-a always,exit -F arch=b64 -S adjtimex -S settimeofday -k time-change"
   - "-a always,exit -F arch=b64 -S clock_settime -k time-change"
   - "-w /etc/localtime -p wa -k time-change"
-  
+
   # Network configuration
   - "-w /etc/hosts -p wa -k network_config"
   - "-w /etc/network/ -p wa -k network_config"
   - "-w /etc/sysconfig/network -p wa -k network_config"
-  
+
   # Cron and scheduled tasks
   - "-w /etc/cron.allow -p wa -k cron"
   - "-w /etc/cron.deny -p wa -k cron"
   - "-w /etc/cron.d/ -p wa -k cron"
   - "-w /etc/crontab -p wa -k cron"
   - "-w /var/spool/cron/ -p wa -k cron"
-  
+
   # Kernel modules
   - "-w /sbin/insmod -p x -k modules"
   - "-w /sbin/rmmod -p x -k modules"
