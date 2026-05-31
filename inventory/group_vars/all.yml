@@ -70,7 +70,7 @@ security_config:
     ignoreip:
       - "127.0.0.1/8"
       - "::1"
-  
+
   # Firewall settings
   firewall:
     enabled: true
@@ -79,12 +79,12 @@ security_config:
       - { port: 22, proto: "tcp", comment: "SSH" }
     # Additional allowed IPs for SSH (empty = all)
     allowed_ssh_sources: []
-  
+
   # File integrity monitoring
   aide:
     enabled: true
     check_schedule: "0 5 * * *"  # Daily at 5 AM
-  
+
   # Automatic security updates
   auto_updates:
     enabled: true
@@ -97,10 +97,10 @@ security_config:
 audit_config:
   # Enable comprehensive audit logging
   enabled: true
-  
+
   # Audit log directory
   log_directory: "/var/log/bastion"
-  
+
   # Session recording with tlog
   session_recording:
     enabled: true
@@ -108,7 +108,7 @@ audit_config:
     groups:
       - "bastion-admins"
       - "bastion-users"
-  
+
   # Auditd rules
   auditd:
     enabled: true
@@ -125,7 +125,7 @@ audit_config:
       - "-a always,exit -F arch=b64 -S execve -k commands"
       - "-w /var/log/lastlog -p wa -k logins"
       - "-w /var/run/utmp -p wa -k session"
-  
+
   # Log retention
   retention:
     days: 90
@@ -268,20 +268,20 @@ devops_tools:
 user_config:
   # Default shell for new users
   default_shell: "/bin/bash"
-  
+
   # Home directory base
   home_base: "/home"
-  
+
   # Skeleton directory for new users
   skel_directory: "/etc/skel"
-  
+
   # Password policy
   password_policy:
     min_days: 0
     max_days: 90
     warn_days: 14
     inactive_days: 30
-  
+
   # SSH key settings
   ssh_keys:
     authorized_keys_file: ".ssh/authorized_keys"
@@ -360,26 +360,26 @@ ssh_banner:
     ║   🌐 IP: {{ ansible_default_ipv4.address | default('N/A') }}                 ║
     ║   📅 Date: {{ ansible_date_time.iso8601 }}                                   ║
     ╚══════════════════════════════════════════════════════════════════════════════╝
-  
+
   # MOTD (Message of the Day) settings
   motd:
     enabled: true
     show_system_info: true
     show_last_login: true
     custom_message: |
-      
+
       Welcome to the Bastion Host!
-      
+
       📚 Quick Commands:
         • bastion-cli status    - System status
         • bastion-cli audit     - View audit logs
         • bastion-cli help      - Full command reference
-      
+
       🔐 Security Reminder:
         • Your session is being recorded
         • Use 'sudo' with caution
         • Report any suspicious activity
-      
+
 
 # -----------------------------------------------------------------------------
 # CLI Tool Configuration
@@ -387,15 +387,15 @@ ssh_banner:
 cli_config:
   # Installation path
   install_path: "/usr/local/bin"
-  
+
   # Command name
   command_name: "bastion-cli"
-  
+
   # Enable auto-completion
   completion:
     bash: true
     zsh: true
-  
+
   # Color output
   colors:
     enabled: true
@@ -415,7 +415,7 @@ logging_config:
     remote_server: ""  # Leave empty for local only
     remote_port: 514
     protocol: "udp"
-  
+
   # Log rotation
   logrotate:
     enabled: true
