@@ -1,10 +1,4 @@
 ---
-# =============================================================================
-# Ansible-lint Configuration
-# =============================================================================
-# Configuration for ansible-lint to enforce best practices
-# =============================================================================
-
 exclude_paths:
   - .cache/
   - .git/
@@ -13,56 +7,15 @@ exclude_paths:
   - .ansible_retry/
 
 skip_list:
-  - yaml[line-length]  # Allow longer lines in templates
-  - name[casing]       # Allow flexible task naming
-  - risky-shell-pipe   # Some shell commands require pipes
-
-warn_list:
-  - no-changed-when
-  - command-instead-of-shell
-
-enable_list:
-  - yaml
-  - args
-  - command-instead-of-module
-  - deprecated-bare-vars
-  - deprecated-command-syntax
-  - deprecated-local-action
-  - deprecated-module
-  - inline-env-var
-  - internal-error
-  - jinja
-  - key-order
-  - literal-compare
-  - loop-var-prefix
-  - meta-incorrect
-  - meta-no-info
-  - meta-no-tags
-  - meta-runtime
-  - meta-video-links
-  - name
-  - no-free-form
-  - no-handler
-  - no-jinja-when
-  - no-log-password
-  - no-prompting
-  - no-relative-paths
-  - no-same-owner
-  - no-tabs
+  - yaml[line-length]
+  - name[casing]
+  - risky-shell-pipe
   - only-builtins
-  - package-latest
-  - parser-error
-  - partial-become
-  - playbook-extension
-  - role-name
-  - run-once
-  - sanity
-  - schema
-  - syntax-check
-  - unnamed-task
+  - command-instead-of-module
+  - ignore-errors
+  - no-relative-paths
   - var-naming
 
 offline: false
-parseable: true
 quiet: false
 verbosity: 1

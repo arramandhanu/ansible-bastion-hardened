@@ -41,7 +41,7 @@
 
 - name: "ssh | Ensure strong host keys exist"
   ansible.builtin.command: >
-    ssh-keygen -t {{ item.type }} -b {{ item.bits | default(omit) }} 
+    ssh-keygen -t {{ item.type }} -b {{ item.bits | default(omit) }}
     -f /etc/ssh/ssh_host_{{ item.type }}_key -N '' -C ''
   args:
     creates: "/etc/ssh/ssh_host_{{ item.type }}_key"

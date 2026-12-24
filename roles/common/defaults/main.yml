@@ -41,7 +41,7 @@ common_rhel_packages:
   - yum-utils
   - policycoreutils-python-utils
 
-# Debian-specific packages  
+# Debian-specific packages
 common_debian_packages:
   - apt-transport-https
   - debian-archive-keyring
@@ -94,18 +94,18 @@ common_sysctl_settings:
   net.ipv4.tcp_syncookies: 1
   net.ipv4.conf.all.log_martians: 1
   net.ipv4.conf.default.log_martians: 1
-  
+
   # IPv6 settings (disable if not needed)
   net.ipv6.conf.all.accept_redirects: 0
   net.ipv6.conf.default.accept_redirects: 0
-  
+
   # Kernel security
   kernel.randomize_va_space: 2
   kernel.kptr_restrict: 2
   kernel.dmesg_restrict: 1
   kernel.perf_event_paranoid: 3
   kernel.yama.ptrace_scope: 1
-  
+
   # File system security
   fs.protected_hardlinks: 1
   fs.protected_symlinks: 1

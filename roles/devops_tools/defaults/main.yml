@@ -17,19 +17,19 @@ tools_kubernetes:
   kubectl:
     enabled: "{{ devops_tools.kubernetes.kubectl.enabled | default(true) }}"
     version: "{{ devops_tools.kubernetes.kubectl.version | default('latest') }}"
-  
+
   helm:
     enabled: "{{ devops_tools.kubernetes.helm.enabled | default(true) }}"
     version: "{{ devops_tools.kubernetes.helm.version | default('latest') }}"
-  
+
   k9s:
     enabled: "{{ devops_tools.kubernetes.k9s.enabled | default(true) }}"
     version: "{{ devops_tools.kubernetes.k9s.version | default('latest') }}"
-  
+
   kubectx:
     enabled: "{{ devops_tools.kubernetes.kubectx.enabled | default(true) }}"
     version: "{{ devops_tools.kubernetes.kubectx.version | default('latest') }}"
-  
+
   stern:
     enabled: "{{ devops_tools.kubernetes.stern.enabled | default(true) }}"
     version: "{{ devops_tools.kubernetes.stern.version | default('latest') }}"
@@ -41,15 +41,15 @@ tools_cloud:
   aws_cli:
     enabled: "{{ devops_tools.cloud.aws_cli.enabled | default(true) }}"
     version: "{{ devops_tools.cloud.aws_cli.version | default('2') }}"
-  
+
   gcloud:
     enabled: "{{ devops_tools.cloud.gcloud.enabled | default(true) }}"
     version: "{{ devops_tools.cloud.gcloud.version | default('latest') }}"
-  
+
   azure_cli:
     enabled: "{{ devops_tools.cloud.azure_cli.enabled | default(true) }}"
     version: "{{ devops_tools.cloud.azure_cli.version | default('latest') }}"
-  
+
   aliyun_cli:
     enabled: "{{ devops_tools.cloud.aliyun_cli.enabled | default(true) }}"
     version: "{{ devops_tools.cloud.aliyun_cli.version | default('latest') }}"
@@ -61,11 +61,11 @@ tools_iac:
   terraform:
     enabled: "{{ devops_tools.iac.terraform.enabled | default(true) }}"
     version: "{{ devops_tools.iac.terraform.version | default('latest') }}"
-  
+
   packer:
     enabled: "{{ devops_tools.iac.packer.enabled | default(true) }}"
     version: "{{ devops_tools.iac.packer.version | default('latest') }}"
-  
+
   ansible:
     enabled: "{{ devops_tools.iac.ansible.enabled | default(true) }}"
     version: "{{ devops_tools.iac.ansible.version | default('latest') }}"
@@ -76,7 +76,7 @@ tools_iac:
 tools_containers:
   docker_cli:
     enabled: "{{ devops_tools.containers.docker_cli.enabled | default(true) }}"
-  
+
   podman:
     enabled: "{{ devops_tools.containers.podman.enabled | default(true) }}"
 
@@ -86,10 +86,10 @@ tools_containers:
 tools_vcs:
   git:
     enabled: "{{ devops_tools.vcs.git.enabled | default(true) }}"
-  
+
   gh_cli:
     enabled: "{{ devops_tools.vcs.gh_cli.enabled | default(true) }}"
-  
+
   git_lfs:
     enabled: "{{ devops_tools.vcs.git_lfs.enabled | default(true) }}"
 
@@ -99,22 +99,22 @@ tools_vcs:
 tools_utilities:
   jq:
     enabled: "{{ devops_tools.text_processing.jq.enabled | default(true) }}"
-  
+
   yq:
     enabled: "{{ devops_tools.text_processing.yq.enabled | default(true) }}"
-  
+
   vim:
     enabled: "{{ devops_tools.text_processing.vim.enabled | default(true) }}"
-  
+
   neovim:
     enabled: "{{ devops_tools.text_processing.neovim.enabled | default(true) }}"
-  
+
   tmux:
     enabled: "{{ devops_tools.text_processing.tmux.enabled | default(true) }}"
-  
+
   fzf:
     enabled: "{{ devops_tools.text_processing.fzf.enabled | default(true) }}"
-  
+
   ripgrep:
     enabled: "{{ devops_tools.text_processing.ripgrep.enabled | default(true) }}"
 
@@ -124,13 +124,13 @@ tools_utilities:
 tools_monitoring:
   htop:
     enabled: "{{ devops_tools.monitoring.htop.enabled | default(true) }}"
-  
+
   iotop:
     enabled: "{{ devops_tools.monitoring.iotop.enabled | default(true) }}"
-  
+
   ncdu:
     enabled: "{{ devops_tools.monitoring.ncdu.enabled | default(true) }}"
-  
+
   dstat:
     enabled: "{{ devops_tools.monitoring.dstat.enabled | default(true) }}"
 
@@ -140,21 +140,21 @@ tools_monitoring:
 tools_networking:
   curl:
     enabled: "{{ devops_tools.networking.curl.enabled | default(true) }}"
-  
+
   wget:
     enabled: "{{ devops_tools.networking.wget.enabled | default(true) }}"
-  
+
   netcat:
     enabled: "{{ devops_tools.networking.netcat.enabled | default(true) }}"
-  
+
   tcpdump:
     enabled: "{{ devops_tools.networking.tcpdump.enabled | default(true) }}"
-  
+
   nmap:
     enabled: "{{ devops_tools.networking.nmap.enabled | default(true) }}"
-  
+
   traceroute:
     enabled: "{{ devops_tools.networking.traceroute.enabled | default(true) }}"
-  
+
   mtr:
     enabled: "{{ devops_tools.networking.mtr.enabled | default(true) }}"

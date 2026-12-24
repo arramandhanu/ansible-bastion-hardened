@@ -312,12 +312,22 @@ cmd_audit_sessions() {
     print_section "Active Sessions"
     echo ""
     
-    who | while read -r line; do
-        echo -e "  ${GREEN}${ICON_BULLET}${NC} $line"
-    done
+    local who_output
+    who_output=$(who)
+
+    if [[ -n "$who_output" ]]; then
+        local prefix
+        prefix=$(printf %b "  ${GREEN}${ICON_BULLET}${NC} ")
+        echo "$who_output" | sed "s/^/$prefix/"
+    fi
     echo ""
     
-    print_info "Total active sessions: $(who | wc -l)"
+    local count=0
+    if [[ -n "$who_output" ]]; then
+        count=$(echo "$who_output" | wc -l)
+    fi
+
+    print_info "Total active sessions: $count"
     echo ""
 }
 
