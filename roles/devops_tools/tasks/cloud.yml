@@ -26,12 +26,19 @@
 - name: "cloud | Install Google Cloud SDK"
   when: tools_cloud.gcloud.enabled | bool
   block:
-    - name: "cloud | Add Google Cloud SDK repository (Debian)"
-      ansible.builtin.shell: |
-        curl https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg
-        echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | tee /etc/apt/sources.list.d/google-cloud-sdk.list
+    - name: "cloud | Add Google Cloud SDK GPG key (Debian)"
+      ansible.builtin.get_url:
+        url: https://packages.cloud.google.com/apt/doc/apt-key.gpg
+        dest: /usr/share/keyrings/cloud.google.asc
+        mode: "0644"
       when: ansible_os_family == 'Debian'
-      changed_when: true
+
+    - name: "cloud | Add Google Cloud SDK repository (Debian)"
+      ansible.builtin.apt_repository:
+        repo: "deb [signed-by=/usr/share/keyrings/cloud.google.asc] https://packages.cloud.google.com/apt cloud-sdk main"
+        filename: google-cloud-sdk
+        state: present
+      when: ansible_os_family == 'Debian'
 
     - name: "cloud | Add Google Cloud SDK repository (RedHat)"
       ansible.builtin.copy:
